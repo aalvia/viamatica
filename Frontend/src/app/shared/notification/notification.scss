@@ -2,15 +2,19 @@
   position: fixed;
   left: 50%;
   bottom: 1.2rem;
-  z-index: 21;
+  z-index: 30;
+  width: min(520px, calc(100% - 2rem));
   transform: translateX(-50%);
-  padding: 0.8rem 1rem;
-  border-radius: 8px;
-  background: #e7f6ef;
-  color: #0d3b2e;
+  padding: 0.85rem 1rem;
+  border: 1px solid #bbf7d0;
+  border-radius: 10px;
+  background: #ecfdf3;
+  color: #14532d;
+  box-shadow: 0 12px 30px rgba(15, 23, 42, 0.12);
 }
 
 .error {
-  background: #fde8e8;
-  color: #7f1d1d;
+  border-color: #fecdd3;
+  background: #fff1f2;
+  color: #9f1239;
 }

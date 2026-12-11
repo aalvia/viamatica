@@ -2,9 +2,12 @@
   position: fixed;
   top: 1rem;
   right: 1rem;
-  z-index: 20;
-  padding: 0.6rem 0.9rem;
+  z-index: 30;
+  padding: 0.45rem 0.8rem;
   border-radius: 999px;
-  background: #143d32;
+  background: #123128;
   color: #fff;
+  font-size: 0.82rem;
+  font-weight: 650;
+  box-shadow: 0 8px 20px rgba(18, 49, 40, 0.25);
 }

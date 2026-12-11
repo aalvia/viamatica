@@ -1,11 +1,15 @@
 <div class="shell">
   <aside>
-    <p class="brand">Viamatica</p>
-    <p class="who">{{ session()?.username }} · {{ session()?.role }}</p>
-    @for (item of menu(); track item.id) {
-      <a [routerLink]="item.route">{{ item.label }}</a>
-    }
-    <button type="button" (click)="logout()">Salir</button>
+    <div>
+      <p class="brand">Viamatica</p>
+      <p class="who">{{ session()?.username }} · {{ session()?.role }}</p>
+    </div>
+    <nav>
+      @for (item of menu(); track item.id) {
+        <a [routerLink]="item.route" routerLinkActive="active">{{ item.label }}</a>
+      }
+    </nav>
+    <button class="logout" type="button" (click)="logout()">Salir</button>
   </aside>
   <main>
     <router-outlet></router-outlet>

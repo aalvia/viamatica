@@ -1,20 +1,27 @@
-<section class="card">
+<section class="card auth">
   <h1>Recuperar contraseña</h1>
-  <form [formGroup]="requestForm" (ngSubmit)="request()">
-    <label>Usuario <input formControlName="username" /></label>
-    @if (error(requestForm, 'username'); as message) {
-      <p class="field-error">{{ message }}</p>
-    }
+  <p class="lead">Pide un token y define la nueva contraseña.</p>
+  <form class="stack" [formGroup]="requestForm" (ngSubmit)="request()">
+    <div class="field">
+      <label>Usuario <input formControlName="username" /></label>
+      @if (error(requestForm, 'username'); as message) {
+        <p class="field-error">{{ message }}</p>
+      }
+    </div>
     <button type="submit">Solicitar token</button>
   </form>
   @if (resetToken) {
-    <form [formGroup]="resetForm" (ngSubmit)="reset()">
-      <label>Nueva contraseña <input type="password" formControlName="password" /></label>
-      @if (error(resetForm, 'password'); as message) {
-        <p class="field-error">{{ message }}</p>
-      }
+    <form class="stack" [formGroup]="resetForm" (ngSubmit)="reset()">
+      <div class="field">
+        <label>Nueva contraseña <input type="password" formControlName="password" /></label>
+        @if (error(resetForm, 'password'); as message) {
+          <p class="field-error">{{ message }}</p>
+        }
+      </div>
       <button type="submit">Guardar contraseña</button>
     </form>
   }
-  <a routerLink="/auth/login">Volver al ingreso</a>
+  <div class="auth-links">
+    <a routerLink="/auth/login">Volver al ingreso</a>
+  </div>
 </section>

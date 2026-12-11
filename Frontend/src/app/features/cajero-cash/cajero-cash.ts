@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { ChangeDetectorRef, Component, OnInit } from '@angular/core';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { CashItem, ClientItem, ContractItem, PaymentMethodItem, ServiceItem, TurnItem } from '../../core/models/api-response';
 import { CajaApiService } from '../../core/caja-api.service';
@@ -28,6 +28,7 @@ export class CajeroCash implements OnInit {
     formBuilder: FormBuilder,
     private readonly api: CajaApiService,
     private readonly notices: NotificationService,
+    private readonly view: ChangeDetectorRef,
   ) {
     this.sessionForm = formBuilder.nonNullable.group({ cashId: [null, Validators.required] });
     this.searchForm = formBuilder.nonNullable.group({ identification: ['', identificationValidators] });
@@ -50,10 +51,10 @@ export class CajeroCash implements OnInit {
   }
 
   ngOnInit(): void {
-    this.api.cashes().subscribe({ next: (cashes) => (this.cashes = cashes) });
-    this.api.services().subscribe({ next: (services) => (this.services = services) });
-    this.api.paymentMethods().subscribe({ next: (methods) => (this.methods = methods) });
-    this.api.turns().subscribe({ next: (turns) => (this.turns = turns) });
+    this.api.cashes().subscribe({ next: (cashes) => this.assign(() => (this.cashes = cashes)) });
+    this.api.services().subscribe({ next: (services) => this.assign(() => (this.services = services)) });
+    this.api.paymentMethods().subscribe({ next: (methods) => this.assign(() => (this.methods = methods)) });
+    this.api.turns().subscribe({ next: (turns) => this.assign(() => (this.turns = turns)) });
   }
 
   error(form: FormGroup, name: string): string | null {
@@ -92,6 +93,7 @@ export class CajeroCash implements OnInit {
     this.api.findClient(this.searchForm.getRawValue().identification).subscribe({
       next: (client) => {
         this.client = client;
+        this.view.markForCheck();
         this.notices.success('Cliente encontrado');
         this.loadContracts();
       },
@@ -193,6 +195,16 @@ export class CajeroCash implements OnInit {
     if (!this.client) {
       return;
     }
-    this.api.contracts(this.client.id).subscribe({ next: (contracts) => (this.contracts = contracts) });
+    this.api.contracts(this.client.id).subscribe({
+      next: (contracts) => {
+        this.contracts = contracts;
+        this.view.markForCheck();
+      },
+    });
+  }
+
+  private assign(update: () => void): void {
+    update();
+    this.view.markForCheck();
   }
 }

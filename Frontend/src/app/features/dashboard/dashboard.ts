@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { ChangeDetectorRef, Component, OnInit } from '@angular/core';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { DashboardItem } from '../../core/models/api-response';
 import { CajaApiService } from '../../core/caja-api.service';
@@ -17,6 +17,7 @@ export class Dashboard implements OnInit {
     formBuilder: FormBuilder,
     private readonly api: CajaApiService,
     private readonly notices: NotificationService,
+    private readonly view: ChangeDetectorRef,
   ) {
     this.form = formBuilder.nonNullable.group({
       from: ['', Validators.required],
@@ -40,7 +41,10 @@ export class Dashboard implements OnInit {
 
   private load(from?: string, to?: string): void {
     this.api.dashboard(from, to).subscribe({
-      next: (data) => (this.data = data),
+      next: (data) => {
+        this.data = data;
+        this.view.markForCheck();
+      },
       error: () => this.notices.error('No se pudieron cargar los indicadores'),
     });
   }

@@ -1,16 +1,23 @@
-<section class="card">
+<section class="card auth">
   <h1>Ingreso</h1>
-  <form [formGroup]="form" (ngSubmit)="submit()">
-    <label>Usuario <input formControlName="username" /></label>
-    @if (error('username'); as message) {
-      <p class="field-error">{{ message }}</p>
-    }
-    <label>Contraseña <input type="password" formControlName="password" /></label>
-    @if (error('password'); as message) {
-      <p class="field-error">{{ message }}</p>
-    }
+  <p class="lead">Accede con tu usuario de caja.</p>
+  <form class="stack" [formGroup]="form" (ngSubmit)="submit()">
+    <div class="field">
+      <label>Usuario <input formControlName="username" /></label>
+      @if (error('username'); as message) {
+        <p class="field-error">{{ message }}</p>
+      }
+    </div>
+    <div class="field">
+      <label>Contraseña <input type="password" formControlName="password" /></label>
+      @if (error('password'); as message) {
+        <p class="field-error">{{ message }}</p>
+      }
+    </div>
     <button type="submit">Entrar</button>
   </form>
-  <a routerLink="/auth/recuperar">Recuperar contraseña</a>
-  <a routerLink="/auth/registro">Registrarme como cliente</a>
+  <div class="auth-links">
+    <a routerLink="/auth/recuperar">Recuperar contraseña</a>
+    <a routerLink="/auth/registro">Registrarme como cliente</a>
+  </div>
 </section>

@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { ChangeDetectorRef, Component, OnInit } from '@angular/core';
 import { FormBuilder, FormGroup } from '@angular/forms';
 import { BulkResult, UserItem } from '../../core/models/api-response';
 import { CajaApiService } from '../../core/caja-api.service';
@@ -22,6 +22,7 @@ export class AdminUsers implements OnInit {
     formBuilder: FormBuilder,
     private readonly api: CajaApiService,
     private readonly notices: NotificationService,
+    private readonly view: ChangeDetectorRef,
   ) {
     this.form = formBuilder.nonNullable.group({
       username: ['', usernameValidators],
@@ -46,7 +47,10 @@ export class AdminUsers implements OnInit {
 
   reload(): void {
     this.api.users().subscribe({
-      next: (users) => (this.users = users.filter((user) => user.role === 'GESTOR' || user.role === 'CAJERO')),
+      next: (users) => {
+        this.users = users.filter((user) => user.role === 'GESTOR' || user.role === 'CAJERO');
+        this.view.markForCheck();
+      },
       error: () => this.notices.error('No se pudieron cargar los usuarios'),
     });
   }
@@ -122,6 +126,7 @@ export class AdminUsers implements OnInit {
     this.api.importUsers(file).subscribe({
       next: (result) => {
         this.importResult = result;
+        this.view.markForCheck();
         this.notices.success(`Se importaron ${result.created} usuarios`);
         this.reload();
       },

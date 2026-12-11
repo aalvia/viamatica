@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { ChangeDetectorRef, Component, OnInit } from '@angular/core';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { CashItem, TurnItem, UserItem } from '../../core/models/api-response';
 import { CajaApiService } from '../../core/caja-api.service';
@@ -21,6 +21,7 @@ export class GestorTurns implements OnInit {
     formBuilder: FormBuilder,
     private readonly api: CajaApiService,
     private readonly notices: NotificationService,
+    private readonly view: ChangeDetectorRef,
   ) {
     this.assignCashier = formBuilder.nonNullable.group({
       cashId: [null, Validators.required],
@@ -37,18 +38,29 @@ export class GestorTurns implements OnInit {
 
   ngOnInit(): void {
     this.api.cashes().subscribe({
-      next: (cashes) => (this.cashes = cashes),
+      next: (cashes) => {
+        this.cashes = cashes;
+        this.view.markForCheck();
+      },
       error: () => this.notices.error('No se pudieron cargar las cajas'),
     });
     this.api.users().subscribe({
-      next: (users) => (this.cashiers = users.filter((user) => user.role === 'CAJERO' && user.status === 'ACT')),
+      next: (users) => {
+        this.cashiers = users.filter((user) => user.role === 'CAJERO' && user.status === 'ACT');
+        this.view.markForCheck();
+      },
       error: () => this.notices.error('No se pudieron cargar los cajeros'),
     });
     this.reloadTurns();
   }
 
   reloadTurns(): void {
-    this.api.turns().subscribe({ next: (turns) => (this.turns = turns) });
+    this.api.turns().subscribe({
+      next: (turns) => {
+        this.turns = turns;
+        this.view.markForCheck();
+      },
+    });
   }
 
   saveCashier(): void {

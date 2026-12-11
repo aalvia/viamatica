@@ -1,60 +1,94 @@
-<section>
-  <h1>Bienvenido, {{ summary()?.user?.username }}</h1>
-  <p>{{ summary()?.user?.email }} · {{ summary()?.user?.role }} · {{ summary()?.user?.status }}</p>
+<section class="page">
+  <article class="card identity">
+    <div>
+      <h1>Bienvenido, {{ summary()?.user?.username }}</h1>
+      <p>{{ summary()?.user?.email }} · {{ summary()?.user?.role }}</p>
+    </div>
+    @if (summary()?.user?.status) {
+      <span class="badge" [attr.data-status]="summary()?.user?.status">{{ summary()?.user?.status }}</span>
+    }
+  </article>
   @if (role !== 'CLIENTE') {
-    <p>{{ turnsLabel() }}: {{ summary()?.turnsToday ?? 0 }}</p>
+    <article class="card">
+      <p class="muted">{{ turnsLabel() }}</p>
+      <p class="metric-value">{{ summary()?.turnsToday ?? 0 }}</p>
+    </article>
   }
   @if (role === 'GESTOR') {
-    <h2>Usuarios que creaste y siguen pendientes de aprobación</h2>
-    <table>
-      <thead>
-        <tr><th>Usuario</th><th>Correo</th><th>Rol</th><th>Estado</th></tr>
-      </thead>
-      <tbody>
-        @for (user of summary()?.pendingUsers ?? []; track user.id) {
-          <tr>
-            <td>{{ user.username }}</td>
-            <td>{{ user.email }}</td>
-            <td>{{ user.role }}</td>
-            <td>{{ user.status }}</td>
-          </tr>
-        } @empty {
-          <tr><td colspan="4">No has creado usuarios pendientes. Esta lista no muestra tu propia cuenta.</td></tr>
-        }
-      </tbody>
-    </table>
+    <article class="card">
+      <h2>Usuarios que creaste y siguen pendientes de aprobación</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>Usuario</th><th>Correo</th><th>Rol</th><th>Estado</th></tr>
+          </thead>
+          <tbody>
+            @for (user of summary()?.pendingUsers ?? []; track user.id) {
+              <tr>
+                <td>{{ user.username }}</td>
+                <td>{{ user.email }}</td>
+                <td>{{ user.role }}</td>
+                <td><span class="badge" [attr.data-status]="user.status">{{ user.status }}</span></td>
+              </tr>
+            } @empty {
+              <tr><td colspan="4">No has creado usuarios pendientes. Esta lista no muestra tu propia cuenta.</td></tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </article>
   }
   @if (loadError()) {
     <p class="field-error">{{ loadError() }}</p>
   }
   @if (role === 'CLIENTE') {
     @if (showContractTurn()) {
-      <p>Aún no tienes un servicio contratado. Solicita el turno inicial de contratación.</p>
-      <button type="button" (click)="requestTurn()">Solicitar turno de contratación</button>
+      <article class="card">
+        <h2>Contratación</h2>
+        <p>Aún no tienes un servicio contratado. Solicita el turno inicial de contratación.</p>
+        <button type="button" (click)="requestTurn()">Solicitar turno de contratación</button>
+      </article>
     }
-    <h2>Solicitados</h2>
-    <ul>
-      @for (turn of summary()?.requested ?? []; track turn.id) {
-        <li>{{ turn.description }} · {{ turn.status }}</li>
-      } @empty {
-        <li>Ninguno</li>
-      }
-    </ul>
-    <h2>En curso</h2>
-    <ul>
-      @for (turn of summary()?.inProgress ?? []; track turn.id) {
-        <li>{{ turn.description }} · {{ turn.status }}</li>
-      } @empty {
-        <li>Ninguno</li>
-      }
-    </ul>
-    <h2>Finalizados</h2>
-    <ul>
-      @for (turn of summary()?.finished ?? []; track turn.id) {
-        <li>{{ turn.description }} · {{ turn.status }}</li>
-      } @empty {
-        <li>Ninguno</li>
-      }
-    </ul>
+    <div class="columns">
+      <article class="card">
+        <h2>Solicitados</h2>
+        <div class="turn-list">
+          @for (turn of summary()?.requested ?? []; track turn.id) {
+            <div class="turn-row">
+              <strong>{{ turn.description }}</strong>
+              <span class="badge" [attr.data-status]="turn.status">{{ turn.status }}</span>
+            </div>
+          } @empty {
+            <p class="muted">Ninguno</p>
+          }
+        </div>
+      </article>
+      <article class="card">
+        <h2>En curso</h2>
+        <div class="turn-list">
+          @for (turn of summary()?.inProgress ?? []; track turn.id) {
+            <div class="turn-row">
+              <strong>{{ turn.description }}</strong>
+              <span class="badge" [attr.data-status]="turn.status">{{ turn.status }}</span>
+            </div>
+          } @empty {
+            <p class="muted">Ninguno</p>
+          }
+        </div>
+      </article>
+      <article class="card">
+        <h2>Finalizados</h2>
+        <div class="turn-list">
+          @for (turn of summary()?.finished ?? []; track turn.id) {
+            <div class="turn-row">
+              <strong>{{ turn.description }}</strong>
+              <span class="badge" [attr.data-status]="turn.status">{{ turn.status }}</span>
+            </div>
+          } @empty {
+            <p class="muted">Ninguno</p>
+          }
+        </div>
+      </article>
+    </div>
   }
 </section>

@@ -7,12 +7,14 @@ export class ViewRefreshInterceptor implements HttpInterceptor {
   constructor(private readonly application: ApplicationRef) {}
 
   intercept(request: HttpRequest<unknown>, next: HttpHandler): Observable<HttpEvent<unknown>> {
-    return next.handle(request).pipe(tap({ next: () => this.refresh(), error: () => this.refresh() }));
+    return next.handle(request).pipe(tap({ next: () => this.schedule(), error: () => this.schedule() }));
   }
 
-  private refresh(): void {
-    for (const view of this.application.components) {
-      view.changeDetectorRef.markForCheck();
-    }
+  private schedule(): void {
+    queueMicrotask(() => {
+      for (const view of this.application.components) {
+        view.changeDetectorRef.detectChanges();
+      }
+    });
   }
 }

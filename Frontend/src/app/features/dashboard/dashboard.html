@@ -1,17 +1,28 @@
-<section>
-  <h1>Indicadores</h1>
-  <form [formGroup]="form" (ngSubmit)="filter()">
-    <label>Desde <input type="datetime-local" formControlName="from" /></label>
-    <label>Hasta <input type="datetime-local" formControlName="to" /></label>
-    <button type="submit">Filtrar</button>
-  </form>
-  <ul>
-    <li>Sesiones activas: {{ data?.activeSessions ?? 0 }}</li>
-    <li>Sesiones inactivas: {{ data?.inactiveSessions ?? 0 }}</li>
-    <li>Usuarios bloqueados: {{ data?.blockedUsers ?? 0 }}</li>
-    <li>Cajas: {{ data?.cashes ?? 0 }}</li>
-    <li>Cajeros: {{ data?.cashiers ?? 0 }}</li>
-    <li>Gestores: {{ data?.gestores ?? 0 }}</li>
-    <li>Turnos del rango: {{ data?.turnsInRange ?? 0 }}</li>
-  </ul>
+<section class="page">
+  <header>
+    <h1>Indicadores</h1>
+    <p class="lead">Filtra la operación por rango de fechas.</p>
+  </header>
+  <article class="card">
+    <form class="filters" [formGroup]="form" (ngSubmit)="filter()">
+      <div class="field">
+        <label>Desde <input type="datetime-local" formControlName="from" /></label>
+      </div>
+      <div class="field">
+        <label>Hasta <input type="datetime-local" formControlName="to" /></label>
+      </div>
+      <div class="span-2">
+        <button type="submit">Filtrar</button>
+      </div>
+    </form>
+  </article>
+  <div class="metrics">
+    <article class="card"><p class="muted">Sesiones activas</p><p class="metric-value">{{ data?.activeSessions ?? 0 }}</p></article>
+    <article class="card"><p class="muted">Sesiones inactivas</p><p class="metric-value">{{ data?.inactiveSessions ?? 0 }}</p></article>
+    <article class="card"><p class="muted">Usuarios bloqueados</p><p class="metric-value">{{ data?.blockedUsers ?? 0 }}</p></article>
+    <article class="card"><p class="muted">Cajas</p><p class="metric-value">{{ data?.cashes ?? 0 }}</p></article>
+    <article class="card"><p class="muted">Cajeros</p><p class="metric-value">{{ data?.cashiers ?? 0 }}</p></article>
+    <article class="card"><p class="muted">Gestores</p><p class="metric-value">{{ data?.gestores ?? 0 }}</p></article>
+    <article class="card"><p class="muted">Turnos del rango</p><p class="metric-value">{{ data?.turnsInRange ?? 0 }}</p></article>
+  </div>
 </section>

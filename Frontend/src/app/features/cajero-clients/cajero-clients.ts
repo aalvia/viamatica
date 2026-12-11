@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { ChangeDetectorRef, Component, OnInit } from '@angular/core';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { BulkResult, ClientItem } from '../../core/models/api-response';
 import { CajaApiService } from '../../core/caja-api.service';
@@ -22,6 +22,7 @@ export class CajeroClients implements OnInit {
     formBuilder: FormBuilder,
     private readonly api: CajaApiService,
     private readonly notices: NotificationService,
+    private readonly view: ChangeDetectorRef,
   ) {
     this.searchForm = formBuilder.nonNullable.group({ identification: ['', identificationValidators] });
     this.form = formBuilder.nonNullable.group({
@@ -45,7 +46,10 @@ export class CajeroClients implements OnInit {
 
   reload(): void {
     this.api.clients().subscribe({
-      next: (clients) => (this.clients = clients),
+      next: (clients) => {
+        this.clients = clients;
+        this.view.markForCheck();
+      },
       error: () => this.notices.error('No se pudieron cargar los clientes'),
     });
   }
@@ -59,6 +63,7 @@ export class CajeroClients implements OnInit {
     this.api.findClient(this.searchForm.getRawValue().identification).subscribe({
       next: (client) => {
         this.found = client;
+        this.view.markForCheck();
         this.notices.success('Cliente encontrado');
       },
       error: () => this.notices.error('Cliente no encontrado'),
@@ -111,6 +116,7 @@ export class CajeroClients implements OnInit {
     this.api.importClients(file).subscribe({
       next: (result) => {
         this.importResult = result;
+        this.view.markForCheck();
         this.notices.success(`Se importaron ${result.created} clientes`);
         this.reload();
       },
