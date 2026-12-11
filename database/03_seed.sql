@@ -96,6 +96,15 @@ INSERT INTO usercash (user_userid, cash_cashid, active, session_active, session_
     (3, 1, TRUE, FALSE, NULL),
     (4, 1, TRUE, FALSE, NULL);
 
+INSERT INTO client (
+    name, lastname, identification, email, phonenumber, address, referenceaddress, status, user_userid
+) VALUES (
+    'Cliente', 'Semilla', '1710000123', 'cliente123@viamatica.test', '0991000123',
+    'Avenida Amazonas N34-451 y Avenida Nacion Unidas',
+    'Edificio Viamatica, planta baja, frente al parque',
+    'ACT', 5
+);
+
 INSERT INTO menu (menuid, label, route, icon, display_order, active) VALUES
     (1, 'Inicio', '/home', 'home', 1, TRUE),
     (2, 'Dashboard', '/dashboard', 'chart', 2, TRUE),

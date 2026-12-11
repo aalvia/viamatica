@@ -1,6 +1,7 @@
 import { Component } from '@angular/core';
-import { FormBuilder, Validators } from '@angular/forms';
+import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { AuthService } from '../../core/auth.service';
+import { fieldError } from '../../core/form-rules';
 import { NotificationService } from '../../shared/notification.service';
 
 @Component({
@@ -9,7 +10,7 @@ import { NotificationService } from '../../shared/notification.service';
   templateUrl: './register.html',
 })
 export class Register {
-  readonly form;
+  readonly form: FormGroup;
 
   constructor(
     formBuilder: FormBuilder,
@@ -29,23 +30,43 @@ export class Register {
     });
   }
 
+  error(name: string): string | null {
+    return fieldError(this.form, name);
+  }
+
   submit(): void {
     if (this.form.invalid) {
       this.form.markAllAsTouched();
+      this.notices.error(this.pendingErrors());
       return;
     }
     const value = this.form.getRawValue();
     this.auth.register(value).subscribe({
-      next: () => this.notices.success('Registro creado. Solicita el turno de contratación para finalizarlo.'),
+      next: () => this.notices.success('Registro creado. Ahora pulsa Solicitar turno de contratación para finalizarlo.'),
       error: (error) => this.notices.error(error?.error?.message ?? 'No se pudo registrar'),
     });
   }
 
   requestTurn(): void {
+    this.form.get('username')?.markAsTouched();
+    this.form.get('password')?.markAsTouched();
+    const username = this.error('username');
+    const password = this.error('password');
+    if (username || password) {
+      this.notices.error([username, password].filter((message) => !!message).join(' '));
+      return;
+    }
     const value = this.form.getRawValue();
     this.auth.requestContractTurn(value.username, value.password).subscribe({
       next: () => this.notices.success('Turno de contratación solicitado. Ya puedes ingresar.'),
-      error: (error) => this.notices.error(error?.error?.message ?? 'No se pudo solicitar el turno'),
+      error: (error) => this.notices.error(error?.error?.message ?? 'No se pudo solicitar el turno. Regístrate primero.'),
     });
+  }
+
+  private pendingErrors(): string {
+    const messages = ['username', 'password', 'name', 'lastName', 'identification', 'email', 'phoneNumber', 'address', 'referenceAddress']
+      .map((name) => this.error(name))
+      .filter((message): message is string => !!message);
+    return messages.join(' ');
   }
 }

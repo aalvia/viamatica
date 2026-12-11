@@ -13,6 +13,8 @@ import { NotificationService } from '../../shared/notification.service';
 export class Home implements OnInit {
   summary?: HomeSummary;
   role = '';
+  loaded = false;
+  loadError = '';
 
   constructor(
     private readonly api: CajaApiService,
@@ -39,6 +41,10 @@ export class Home implements OnInit {
     return 'Tus turnos';
   }
 
+  showContractTurn(): boolean {
+    return this.role === 'CLIENTE' && this.loaded && (!this.summary || this.summary.needsContractTurn);
+  }
+
   requestTurn(): void {
     this.auth.requestOwnContractTurn().subscribe({
       next: () => {
@@ -51,8 +57,16 @@ export class Home implements OnInit {
 
   private load(): void {
     this.api.summary().subscribe({
-      next: (summary) => (this.summary = summary),
-      error: () => this.notices.error('No se pudo cargar el inicio'),
+      next: (summary) => {
+        this.summary = summary;
+        this.loaded = true;
+        this.loadError = '';
+      },
+      error: (error) => {
+        this.loaded = true;
+        this.loadError = error?.error?.message ?? 'No se pudo cargar el inicio';
+        this.notices.error(this.loadError);
+      },
     });
   }
 }

@@ -24,8 +24,11 @@
       </tbody>
     </table>
   }
+  @if (loadError) {
+    <p class="field-error">{{ loadError }}</p>
+  }
   @if (role === 'CLIENTE') {
-    @if (summary?.needsContractTurn) {
+    @if (showContractTurn()) {
       <p>Aún no tienes un servicio contratado. Solicita el turno inicial de contratación.</p>
       <button type="button" (click)="requestTurn()">Solicitar turno de contratación</button>
     }
