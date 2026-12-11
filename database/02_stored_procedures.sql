@@ -35,8 +35,8 @@ BEGIN
             USING ERRCODE = 'P0001';
     END IF;
 
-    INSERT INTO turn (description, date)
-    VALUES (v_prefix || LPAD(v_next::TEXT, 4, '0'), CURRENT_TIMESTAMP)
+    INSERT INTO turn (description, date, attentiontype_attentiontypeid)
+    VALUES (v_prefix || LPAD(v_next::TEXT, 4, '0'), CURRENT_TIMESTAMP, p_attentiontypeid)
     RETURNING *
       INTO v_turn;
 
@@ -45,7 +45,7 @@ END;
 $$;
 
 COMMENT ON FUNCTION fn_generar_codigo_turno(BIGINT) IS
-    'Genera de forma atómica el código de 2 letras y 4 dígitos del tipo de atención, inserta el turno y lo retorna. La caja y el gestor se asignan después.';
+    'Genera de forma atómica el código de 2 letras y 4 dígitos, inserta el turno con su tipo de atención y lo retorna. La caja y el gestor se asignan después.';
 
 CREATE OR REPLACE PROCEDURE sp_cambiar_servicio_contrato(
     p_contractid BIGINT,
@@ -55,8 +55,7 @@ LANGUAGE plpgsql
 AS $$
 DECLARE
     v_status     VARCHAR(3);
-    v_enddate    DATE;
-    v_startdate  DATE;
+    v_enddate    TIMESTAMPTZ;
     v_client_id  BIGINT;
     v_method_id  BIGINT;
     v_old_speed  INTEGER;
@@ -65,11 +64,10 @@ DECLARE
 BEGIN
     SELECT c.statuscontract_statusid,
            c.enddate,
-           c.startdate,
            c.client_clientid,
            c.methodpayment_methodpaymentid,
            s.speed_mbps
-      INTO v_status, v_enddate, v_startdate, v_client_id, v_method_id, v_old_speed
+      INTO v_status, v_enddate, v_client_id, v_method_id, v_old_speed
       FROM contract c
       JOIN service s ON s.serviceid = c.service_serviceid
      WHERE c.contractid = p_contractid
@@ -109,7 +107,7 @@ BEGIN
        SET statuscontract_statusid = 'SUS'
      WHERE contractid = p_contractid;
 
-    -- startdate y enddate se copian. enddate queda exactamente igual a la del contrato original.
+    -- La renovación empieza en el momento del cambio. enddate se copia sin modificar.
     INSERT INTO contract (
         startdate,
         enddate,
@@ -118,7 +116,7 @@ BEGIN
         client_clientid,
         methodpayment_methodpaymentid
     ) VALUES (
-        v_startdate,
+        CURRENT_TIMESTAMP,
         v_enddate,
         p_new_serviceid,
         'REN',
@@ -129,6 +127,6 @@ END;
 $$;
 
 COMMENT ON PROCEDURE sp_cambiar_servicio_contrato(BIGINT, BIGINT) IS
-    'Pasa el contrato vigente a SUS y crea uno nuevo en REN con la misma fecha fin y una velocidad distinta.';
+    'Pasa el contrato vigente a SUS y crea uno nuevo en REN, con inicio en el momento del cambio y la misma fecha fin.';
 
 COMMIT;
