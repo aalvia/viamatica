@@ -9,7 +9,6 @@ import com.viamatica.caja.domain.model.CashRegister;
 import com.viamatica.caja.domain.model.Client;
 import com.viamatica.caja.domain.model.ServiceContract;
 import com.viamatica.caja.domain.model.UserAccount;
-import com.viamatica.caja.domain.model.enums.ClientStatusEnum;
 import com.viamatica.caja.domain.model.enums.ResponseCode;
 import com.viamatica.caja.domain.model.enums.RoleEnum;
 import com.viamatica.caja.domain.model.enums.UserStatusEnum;
@@ -53,7 +52,7 @@ public class OperationGuard {
 
 	public void requireCashierSessionOn(Long cashId) {
 		if (cashId == null) {
-			throw new DomainException(ResponseCode.NEG_018);
+			throw new DomainException(ResponseCode.NEG_017);
 		}
 		UserAccount cashier = currentUser.require();
 		if (cashier.role() != RoleEnum.CAJERO) {
@@ -68,9 +67,6 @@ public class OperationGuard {
 
 	public Client requireClientReady(long clientId) {
 		Client client = clients.findById(clientId).orElseThrow(() -> new EntityNotFoundException("Cliente", clientId));
-		if (client.status() == ClientStatusEnum.INA) {
-			throw new DomainException(ResponseCode.NEG_017);
-		}
 		if (client.userId() != null) {
 			users.findById(client.userId()).ifPresent(owner -> {
 				if (owner.role() == RoleEnum.CLIENTE && owner.status() == UserStatusEnum.PEN) {

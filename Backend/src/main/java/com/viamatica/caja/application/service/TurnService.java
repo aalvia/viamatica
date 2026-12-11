@@ -65,7 +65,7 @@ public class TurnService {
 		cashes.findById(request.cashId()).orElseThrow(() -> new EntityNotFoundException("Caja", request.cashId()));
 		Attention attention = turns.findAttentionByTurn(turnId).orElse(null);
 		if (attention != null && attention.status() != AttentionStatusEnum.SOL) {
-			throw new DomainException(ResponseCode.NEG_019, "El turno ya se está atendiendo y no se puede reasignar");
+			throw new DomainException(ResponseCode.NEG_018, "El turno ya se está atendiendo y no se puede reasignar");
 		}
 		return view(turns.save(current.assign(request.cashId(), gestor.id())), attention);
 	}
@@ -102,7 +102,7 @@ public class TurnService {
 		Turn turn = requireTurn(turnId);
 		guard.requireCashierSessionOn(turn.cashId());
 		if (turns.findAttentionByTurn(turnId).isPresent()) {
-			throw new DomainException(ResponseCode.NEG_019);
+			throw new DomainException(ResponseCode.NEG_018);
 		}
 		Client client = guard.requireClientReady(request.clientId());
 		Attention saved = turns.saveAttention(Attention.start(turn.id(), client.id(), turn.attentionTypeId()));

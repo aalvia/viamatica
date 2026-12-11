@@ -40,10 +40,9 @@ public enum ResponseCode {
 	NEG_014("La eliminación física no está permitida"),
 	NEG_015("El tipo de atención no existe"),
 	NEG_016("Se agotó el correlativo del turno"),
-	NEG_017("El cliente está inactivo"),
-	NEG_018("El turno no está asignado a una caja"),
-	NEG_019("El turno ya tiene una atención registrada"),
-	NEG_020("La atención pasa de Solicitado a En curso y de En curso a Finalizado"),
+	NEG_017("El turno no está asignado a una caja"),
+	NEG_018("El turno ya tiene una atención registrada"),
+	NEG_019("La atención pasa de Solicitado a En curso y de En curso a Finalizado"),
 
 	ERR_000("Error interno"),
 	ERR_001("Error de persistencia");

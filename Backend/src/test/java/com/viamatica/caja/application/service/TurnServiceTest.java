@@ -74,7 +74,7 @@ class TurnServiceTest {
 		DomainException exception = assertThrows(DomainException.class,
 				() -> service.attend(20L, new AttendTurnRequest(8L)));
 
-		assertEquals(ResponseCode.NEG_019, exception.responseCode());
+		assertEquals(ResponseCode.NEG_018, exception.responseCode());
 		verify(turns, never()).saveAttention(any());
 	}
 

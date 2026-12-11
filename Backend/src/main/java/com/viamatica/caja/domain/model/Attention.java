@@ -31,7 +31,7 @@ public final class Attention {
 
 	public Attention advance(AttentionStatusEnum newStatus) {
 		if (!status.canMoveTo(newStatus)) {
-			throw new DomainException(ResponseCode.NEG_020);
+			throw new DomainException(ResponseCode.NEG_019);
 		}
 		return new Attention(id, turnId, clientId, attentionTypeId, newStatus);
 	}

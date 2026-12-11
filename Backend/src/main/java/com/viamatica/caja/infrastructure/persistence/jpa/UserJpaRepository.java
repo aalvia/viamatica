@@ -14,6 +14,9 @@ public interface UserJpaRepository extends JpaRepository<UserJpa, Long> {
 	@Query(value = "select * from \"user\" where userid = :id", nativeQuery = true)
 	Optional<UserJpa> findAnyById(@Param("id") Long id);
 
+	@Query(value = "select * from \"user\" order by userid", nativeQuery = true)
+	List<UserJpa> findAny();
+
 	Optional<UserJpa> findByUsername(String username);
 
 	boolean existsByUsername(String username);

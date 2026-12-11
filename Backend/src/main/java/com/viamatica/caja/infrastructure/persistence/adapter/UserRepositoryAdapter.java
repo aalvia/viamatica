@@ -60,6 +60,16 @@ public class UserRepositoryAdapter implements UserRepository {
 	}
 
 	@Override
+	public java.util.Optional<UserAccount> findByIdIncludingInactive(long id) {
+		return users.findAnyById(id).map(this::toDomain);
+	}
+
+	@Override
+	public List<UserAccount> findAllIncludingInactive() {
+		return users.findAny().stream().map(this::toDomain).toList();
+	}
+
+	@Override
 	public List<UserAccount> findPendingCreatedBy(long gestorId) {
 		return users.findByCreatedBy_IdAndStatus_Id(gestorId, UserStatusEnum.PEN.code()).stream().map(this::toDomain)
 				.toList();

@@ -188,9 +188,6 @@ public class AuthService {
 		if (user.status() == UserStatusEnum.BLO) {
 			throw new DomainException(ResponseCode.AUT_006);
 		}
-		if (user.status() == UserStatusEnum.INA) {
-			throw new DomainException(ResponseCode.AUT_007);
-		}
 	}
 
 	private UserAccount authenticate(String username, String password, boolean requireActive) {

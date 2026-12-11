@@ -15,6 +15,10 @@ public interface ClientRepository {
 
 	List<Client> findAll();
 
+	Optional<Client> findByIdIncludingInactive(long id);
+
+	List<Client> findAllIncludingInactive();
+
 	Client save(Client client);
 
 	void deactivate(long id);

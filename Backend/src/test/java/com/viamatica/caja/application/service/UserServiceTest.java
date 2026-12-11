@@ -19,6 +19,7 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 import com.viamatica.caja.application.dto.UserRequest;
+import com.viamatica.caja.application.dto.UserUpdateRequest;
 import com.viamatica.caja.domain.exception.DomainException;
 import com.viamatica.caja.domain.model.UserAccount;
 import com.viamatica.caja.domain.model.enums.ResponseCode;
@@ -41,6 +42,8 @@ class UserServiceTest {
 	private CurrentUser currentUser;
 	@Mock
 	private PasswordHasher passwordHasher;
+	@Mock
+	private AuthService auth;
 	@InjectMocks
 	private UserService service;
 
@@ -91,6 +94,20 @@ class UserServiceTest {
 		assertEquals(UserStatusEnum.ACT, captor.getValue().status());
 		assertEquals(1L, captor.getValue().approvedBy());
 		assertNotNull(captor.getValue().approvedAt());
+	}
+
+	@Test
+	void blockingACashierEndsHisSessions() {
+		when(currentUser.require()).thenReturn(account(1L, RoleEnum.ADMINISTRADOR, UserStatusEnum.ACT, null));
+		when(users.findByIdIncludingInactive(7L))
+				.thenReturn(java.util.Optional.of(account(7L, RoleEnum.CAJERO, UserStatusEnum.ACT, 1L)));
+		when(users.save(any())).thenAnswer(invocation -> invocation.getArgument(0));
+
+		service.update(7L, new UserUpdateRequest(null, null, UserStatusEnum.BLO));
+
+		ArgumentCaptor<UserAccount> captor = ArgumentCaptor.forClass(UserAccount.class);
+		verify(auth).logout(captor.capture());
+		assertEquals(UserStatusEnum.BLO, captor.getValue().status());
 	}
 
 	@Test

@@ -7,11 +7,9 @@ import org.springframework.dao.DataAccessException;
 import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
 
-import com.viamatica.caja.domain.exception.DomainException;
 import com.viamatica.caja.domain.exception.EntityNotFoundException;
 import com.viamatica.caja.domain.model.Client;
 import com.viamatica.caja.domain.model.enums.ClientStatusEnum;
-import com.viamatica.caja.domain.model.enums.ResponseCode;
 import com.viamatica.caja.domain.model.vo.AddressLine;
 import com.viamatica.caja.domain.model.vo.EmailAddress;
 import com.viamatica.caja.domain.model.vo.Identification;
@@ -58,6 +56,16 @@ public class ClientRepositoryAdapter implements ClientRepository {
 	}
 
 	@Override
+	public Optional<Client> findByIdIncludingInactive(long id) {
+		return clients.findAnyById(id).map(this::toDomain);
+	}
+
+	@Override
+	public List<Client> findAllIncludingInactive() {
+		return clients.findAny().stream().map(this::toDomain).toList();
+	}
+
+	@Override
 	@Transactional
 	public Client save(Client client) {
 		ClientJpa entity = client.id() == null ? new ClientJpa()
@@ -88,7 +96,7 @@ public class ClientRepositoryAdapter implements ClientRepository {
 	public void deactivate(long id) {
 		Client current = findById(id).orElseThrow(() -> new EntityNotFoundException("Cliente", id));
 		if (current.status() == ClientStatusEnum.INA) {
-			throw new DomainException(ResponseCode.NEG_017, "El cliente ya está inactivo");
+			throw new EntityNotFoundException("Cliente", id);
 		}
 		save(current.deactivate());
 	}

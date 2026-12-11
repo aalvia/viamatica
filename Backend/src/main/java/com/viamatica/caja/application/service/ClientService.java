@@ -28,8 +28,9 @@ public class ClientService {
 	}
 
 	@Transactional(readOnly = true)
-	public List<ClientResponse> findAll() {
-		return clients.findAll().stream().map(this::toResponse).toList();
+	public List<ClientResponse> findAll(boolean includeInactive) {
+		List<Client> found = includeInactive ? clients.findAllIncludingInactive() : clients.findAll();
+		return found.stream().map(this::toResponse).toList();
 	}
 
 	@Transactional(readOnly = true)
@@ -69,8 +70,9 @@ public class ClientService {
 
 	@Transactional
 	public ClientResponse activate(long id) {
-		Client current = clients.findById(id).orElseThrow(() -> new EntityNotFoundException("Cliente", id));
-		return toResponse(clients.save(current.activate()));
+		Client current = clients.findByIdIncludingInactive(id)
+				.orElseThrow(() -> new EntityNotFoundException("Cliente", id));
+		return toResponse(current.status() == ClientStatusEnum.ACT ? current : clients.save(current.activate()));
 	}
 
 	private Client toModel(Long id, ClientRequest request, Long userId, ClientStatusEnum status) {

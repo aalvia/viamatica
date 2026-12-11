@@ -47,7 +47,7 @@ class DomainRulesTest {
 		Attention finished = requested.advance(AttentionStatusEnum.CUR).advance(AttentionStatusEnum.FIN);
 		assertEquals(AttentionStatusEnum.FIN, finished.status());
 		DomainException skipped = assertThrows(DomainException.class, () -> requested.advance(AttentionStatusEnum.FIN));
-		assertEquals(ResponseCode.NEG_020, skipped.responseCode());
+		assertEquals(ResponseCode.NEG_019, skipped.responseCode());
 		assertThrows(DomainException.class, () -> finished.advance(AttentionStatusEnum.CUR));
 	}
 

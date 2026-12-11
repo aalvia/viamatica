@@ -15,6 +15,10 @@ public interface UserRepository {
 
 	List<UserAccount> findAll();
 
+	Optional<UserAccount> findByIdIncludingInactive(long id);
+
+	List<UserAccount> findAllIncludingInactive();
+
 	List<UserAccount> findPendingCreatedBy(long gestorId);
 
 	UserAccount save(UserAccount user);

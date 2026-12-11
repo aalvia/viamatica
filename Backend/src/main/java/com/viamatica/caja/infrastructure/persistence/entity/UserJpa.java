@@ -3,6 +3,7 @@ package com.viamatica.caja.infrastructure.persistence.entity;
 import java.time.Instant;
 
 import org.hibernate.annotations.SQLDelete;
+import org.hibernate.annotations.SQLRestriction;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -21,6 +22,7 @@ import lombok.Setter;
 @Entity
 @Table(name = "\"user\"")
 @SQLDelete(sql = "UPDATE \"user\" SET userstatus_statusid = 'INA' WHERE userid = ?")
+@SQLRestriction("userstatus_statusid <> 'INA'")
 @Getter
 @Setter
 @NoArgsConstructor

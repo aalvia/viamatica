@@ -72,7 +72,7 @@ public class DashboardService {
 		if (end.isBefore(start)) {
 			throw new DomainException(ResponseCode.VAL_001, "La fecha final debe ser posterior a la inicial");
 		}
-		List<UserAccount> all = users.findAll();
+		List<UserAccount> all = users.findAllIncludingInactive();
 		List<UserAccount> current = all.stream().filter(user -> user.status() != UserStatusEnum.INA).toList();
 		Map<Long, String> usernames = all.stream()
 				.collect(Collectors.toMap(UserAccount::id, user -> user.username().value()));

@@ -28,17 +28,21 @@ public class UserService {
 	private final UserRepository users;
 	private final CurrentUser currentUser;
 	private final PasswordHasher passwordHasher;
+	private final AuthService auth;
 
-	public UserService(UserRepository users, CurrentUser currentUser, PasswordHasher passwordHasher) {
+	public UserService(UserRepository users, CurrentUser currentUser, PasswordHasher passwordHasher,
+			AuthService auth) {
 		this.users = users;
 		this.currentUser = currentUser;
 		this.passwordHasher = passwordHasher;
+		this.auth = auth;
 	}
 
 	@Transactional(readOnly = true)
-	public List<UserResponse> findAll() {
+	public List<UserResponse> findAll(boolean includeInactive) {
 		requireStaffReader();
-		return users.findAll().stream().map(this::toResponse).toList();
+		List<UserAccount> found = includeInactive ? users.findAllIncludingInactive() : users.findAll();
+		return found.stream().map(this::toResponse).toList();
 	}
 
 	@Transactional(readOnly = true)
@@ -87,7 +91,8 @@ public class UserService {
 		if (actor.role() != RoleEnum.ADMINISTRADOR) {
 			throw new DomainException(ResponseCode.AUT_004);
 		}
-		UserAccount current = users.findById(id).orElseThrow(() -> new EntityNotFoundException("Usuario", id));
+		UserAccount current = users.findByIdIncludingInactive(id)
+				.orElseThrow(() -> new EntityNotFoundException("Usuario", id));
 		if (current.role() != RoleEnum.GESTOR && current.role() != RoleEnum.CAJERO) {
 			throw new DomainException(ResponseCode.AUT_004, "Solo se actualizan gestores y cajeros");
 		}
@@ -107,6 +112,9 @@ public class UserService {
 		}
 		UserAccount saved = users.save(UserAccount.restore(current.id(), current.username(), new EmailAddress(email),
 				password, current.role(), status, current.createdAt(), current.createdBy(), approvedBy, approvedAt));
+		if (saved.status() != UserStatusEnum.ACT) {
+			auth.logout(saved);
+		}
 		return toResponse(saved);
 	}
 
@@ -131,6 +139,7 @@ public class UserService {
 			throw new DomainException(ResponseCode.AUT_004, "Solo se desactivan gestores y cajeros");
 		}
 		users.deactivate(id);
+		auth.logout(target);
 	}
 
 	private void requireStaffReader() {
