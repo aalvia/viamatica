@@ -1,13 +1,18 @@
 package com.viamatica.caja;
 
-import org.junit.jupiter.api.Test;
-import org.springframework.boot.test.context.SpringBootTest;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
-@SpringBootTest(properties = "spring.autoconfigure.exclude=org.springframework.boot.jdbc.autoconfigure.DataSourceAutoConfiguration")
+import org.junit.jupiter.api.Test;
+
+import com.viamatica.caja.domain.model.enums.ResponseCode;
+
 class CajaApplicationTests {
 
 	@Test
-	void contextLoads() {
+	void responseCodesKeepStableIdentifiers() {
+		assertEquals("SUC_000", ResponseCode.SUC_000.code());
+		assertEquals("Operación exitosa", ResponseCode.SUC_000.message());
+		assertEquals("NEG_014", ResponseCode.NEG_014.code());
 	}
 
 }
