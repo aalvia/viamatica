@@ -1,27 +1,97 @@
 <section>
   <h1>Procesos de caja</h1>
+  <p>Solo un cajero puede operar la misma caja a la vez.</p>
   <form [formGroup]="sessionForm">
-    <label>Id de la caja <input type="number" formControlName="cashId" /></label>
+    <label>Caja
+      <select formControlName="cashId">
+        <option [ngValue]="null">Selecciona</option>
+        @for (cash of cashes; track cash.id) {
+          <option [ngValue]="cash.id">{{ cash.description }}</option>
+        }
+      </select>
+    </label>
     <button type="button" (click)="open()">Abrir sesión</button>
     <button type="button" (click)="close()">Cerrar sesión</button>
   </form>
+
+  <h2>Buscar cliente</h2>
+  <form [formGroup]="searchForm" (ngSubmit)="search()">
+    <label>Identificación <input formControlName="identification" /></label>
+    @if (error(searchForm, 'identification'); as message) { <p class="field-error">{{ message }}</p> }
+    <button type="submit">Buscar</button>
+  </form>
+  @if (client) {
+    <p>{{ client.name }} {{ client.lastName }} · {{ client.identification }}</p>
+  }
+
   <h2>Contratar servicio</h2>
   <form [formGroup]="contractForm" (ngSubmit)="contract()">
-    <label>Cliente <input type="number" formControlName="clientId" /></label>
-    <label>Servicio <input type="number" formControlName="serviceId" /></label>
-    <label>Forma de pago <input type="number" formControlName="paymentMethodId" /></label>
+    <label>Servicio
+      <select formControlName="serviceId">
+        <option [ngValue]="null">Selecciona</option>
+        @for (service of services; track service.id) {
+          <option [ngValue]="service.id">{{ service.name }} · {{ service.speedMbps }} Mbps</option>
+        }
+      </select>
+    </label>
+    <label>Forma de pago
+      <select formControlName="paymentMethodId">
+        <option [ngValue]="null">Selecciona</option>
+        @for (method of methods; track method.id) {
+          <option [ngValue]="method.id">{{ method.description }}</option>
+        }
+      </select>
+    </label>
     <button type="submit">Contratar</button>
   </form>
-  <h2>Registrar pago</h2>
+
+  <h2>Contratos del cliente</h2>
+  <table>
+    <thead><tr><th>Id</th><th>Estado</th><th>Servicio</th><th>Fin</th><th></th></tr></thead>
+    <tbody>
+      @for (contract of contracts; track contract.id) {
+        <tr>
+          <td>{{ contract.id }}</td>
+          <td>{{ contract.status }}</td>
+          <td>{{ contract.serviceId }}</td>
+          <td>{{ contract.endAt }}</td>
+          <td><button type="button" (click)="cancel(contract.id)">Cancelar</button></td>
+        </tr>
+      }
+    </tbody>
+  </table>
+
+  <h2>Pago</h2>
   <form [formGroup]="paymentForm" (ngSubmit)="pay()">
-    <label>Cliente <input type="number" formControlName="clientId" /></label>
     <label>Contrato <input type="number" formControlName="contractId" /></label>
     <label>Monto <input type="number" formControlName="amount" /></label>
-    <button type="submit">Pagar</button>
+    <button type="submit">Registrar pago</button>
   </form>
+
+  <h2>Cambio de servicio</h2>
+  <form [formGroup]="changeServiceForm" (ngSubmit)="changeService()">
+    <label>Contrato vigente <input type="number" formControlName="contractId" /></label>
+    <label>Nuevo servicio <input type="number" formControlName="newServiceId" /></label>
+    <button type="submit">Sustituir servicio</button>
+  </form>
+
+  <h2>Cambio de forma de pago</h2>
+  <form [formGroup]="changePaymentForm" (ngSubmit)="changePayment()">
+    <label>Contrato <input type="number" formControlName="contractId" /></label>
+    <label>Nueva forma de pago <input type="number" formControlName="paymentMethodId" /></label>
+    <button type="submit">Cambiar pago</button>
+  </form>
+
+  <h2>Turnos</h2>
   <ul>
     @for (turn of turns; track turn.id) {
-      <li>{{ turn.description }}</li>
+      <li>
+        {{ turn.description }} · {{ turn.status || 'sin atención' }}
+        @if (turn.attentionId) {
+          <button type="button" (click)="advance(turn.attentionId, 'CUR')">En curso</button>
+          <button type="button" (click)="advance(turn.attentionId, 'FIN')">Finalizar</button>
+        }
+      </li>
     }
   </ul>
 </section>
