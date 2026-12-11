@@ -1,31 +1,59 @@
 <section>
   <h1>Asignación de turnos</h1>
-  <h2>Asignar cajero a caja</h2>
+  <p>Cada caja admite como máximo 2 cajeros.</p>
+  <h2>Asignar cajero</h2>
   <form [formGroup]="assignCashier" (ngSubmit)="saveCashier()">
     <label>Caja
       <select formControlName="cashId">
+        <option [ngValue]="null">Selecciona</option>
         @for (cash of cashes; track cash.id) {
-          <option [value]="cash.id">{{ cash.description }}</option>
+          <option [ngValue]="cash.id">{{ cash.description }}</option>
         }
       </select>
     </label>
-    <label>Id del cajero <input type="number" formControlName="userId" /></label>
+    <label>Cajero
+      <select formControlName="userId">
+        <option [ngValue]="null">Selecciona</option>
+        @for (cashier of cashiers; track cashier.id) {
+          <option [ngValue]="cashier.id">{{ cashier.username }}</option>
+        }
+      </select>
+    </label>
     <button type="submit">Asignar</button>
   </form>
+
   <h2>Generar turno</h2>
   <form [formGroup]="generate" (ngSubmit)="saveTurn()">
-    <label>Tipo de atención <input type="number" formControlName="attentionTypeId" /></label>
+    <label>Tipo de atención
+      <select formControlName="attentionTypeId">
+        <option [ngValue]="1">AC Atención al cliente</option>
+        <option [ngValue]="2">PS Pago de servicio</option>
+        <option [ngValue]="3">CS Cambio de servicio</option>
+        <option [ngValue]="4">CP Cambio de forma de pago</option>
+        <option [ngValue]="5">CC Cancelación</option>
+      </select>
+    </label>
     <button type="submit">Generar</button>
   </form>
-  <h2>Asignar turno a caja</h2>
+
+  <h2>Asignar turno a una caja</h2>
   <form [formGroup]="assignTurn" (ngSubmit)="linkTurn()">
-    <label>Id del turno <input type="number" formControlName="turnId" /></label>
-    <label>Id de la caja <input type="number" formControlName="cashId" /></label>
+    <label>Turno
+      <select formControlName="turnId">
+        <option [ngValue]="null">Selecciona</option>
+        @for (turn of turns; track turn.id) {
+          <option [ngValue]="turn.id">{{ turn.description }}</option>
+        }
+      </select>
+    </label>
+    <label>Caja
+      <select formControlName="cashId">
+        <option [ngValue]="null">Selecciona</option>
+        @for (cash of cashes; track cash.id) {
+          <option [ngValue]="cash.id">{{ cash.description }}</option>
+        }
+      </select>
+    </label>
     <button type="submit">Asignar turno</button>
   </form>
-  <ul>
-    @for (turn of turns; track turn.id) {
-      <li>{{ turn.description }} · caja pendiente de asignar si no tiene gestor</li>
-    }
-  </ul>
 </section>
