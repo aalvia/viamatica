@@ -1,26 +1,57 @@
 <section>
-  <h1>Clientes</h1>
+  <h1>Mantenimiento de clientes</h1>
   <form [formGroup]="searchForm" (ngSubmit)="search()">
     <label>Identificación <input formControlName="identification" /></label>
+    @if (error(searchForm, 'identification'); as message) { <p class="field-error">{{ message }}</p> }
     <button type="submit">Buscar</button>
   </form>
   @if (found) {
-    <p>{{ found.name }} {{ found.lastName }} · {{ found.identification }}</p>
+    <p>{{ found.name }} {{ found.lastName }} · {{ found.identification }} · {{ found.status }}</p>
   }
-  <h2>Nuevo cliente</h2>
-  <form [formGroup]="form" (ngSubmit)="create()">
+
+  <h2>{{ editing ? 'Actualizar cliente' : 'Nuevo cliente' }}</h2>
+  <form [formGroup]="form" (ngSubmit)="save()">
     <label>Nombres <input formControlName="name" /></label>
+    @if (error(form, 'name'); as message) { <p class="field-error">{{ message }}</p> }
     <label>Apellidos <input formControlName="lastName" /></label>
     <label>Identificación <input formControlName="identification" /></label>
+    @if (error(form, 'identification'); as message) { <p class="field-error">{{ message }}</p> }
     <label>Correo <input formControlName="email" /></label>
+    @if (error(form, 'email'); as message) { <p class="field-error">{{ message }}</p> }
     <label>Teléfono <input formControlName="phoneNumber" /></label>
+    @if (error(form, 'phoneNumber'); as message) { <p class="field-error">{{ message }}</p> }
     <label>Dirección <input formControlName="address" /></label>
+    @if (error(form, 'address'); as message) { <p class="field-error">{{ message }}</p> }
     <label>Referencia <input formControlName="referenceAddress" /></label>
+    @if (error(form, 'referenceAddress'); as message) { <p class="field-error">{{ message }}</p> }
     <button type="submit">Guardar</button>
   </form>
-  <ul>
-    @for (client of clients; track client.id) {
-      <li>{{ client.identification }} · {{ client.name }} {{ client.lastName }}</li>
-    }
-  </ul>
+
+  <h2>Carga masiva</h2>
+  <p>Columnas: name, lastname, identification, email, phonenumber, address, referenceaddress.</p>
+  <input type="file" accept=".xlsx,.csv" (change)="import($event)" />
+  @if (importResult?.errors?.length) {
+    <ul>
+      @for (row of importResult?.errors; track row.row) {
+        <li>Fila {{ row.row }}: {{ row.message }}</li>
+      }
+    </ul>
+  }
+
+  <table>
+    <thead><tr><th>Identificación</th><th>Nombre</th><th>Teléfono</th><th></th></tr></thead>
+    <tbody>
+      @for (client of clients; track client.id) {
+        <tr>
+          <td>{{ client.identification }}</td>
+          <td>{{ client.name }} {{ client.lastName }}</td>
+          <td>{{ client.phoneNumber }}</td>
+          <td>
+            <button type="button" (click)="edit(client)">Editar</button>
+            <button type="button" (click)="deactivate(client.id)">Desactivar</button>
+          </td>
+        </tr>
+      }
+    </tbody>
+  </table>
 </section>

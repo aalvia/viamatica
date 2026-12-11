@@ -1,7 +1,8 @@
 import { Component, OnInit } from '@angular/core';
-import { FormBuilder, Validators } from '@angular/forms';
-import { ClientItem } from '../../core/models/api-response';
+import { FormBuilder, FormGroup, Validators } from '@angular/forms';
+import { BulkResult, ClientItem } from '../../core/models/api-response';
 import { CajaApiService } from '../../core/caja-api.service';
+import { addressValidators, fieldError, identificationValidators, phoneValidators } from '../../core/form-rules';
 import { NotificationService } from '../../shared/notification.service';
 
 @Component({
@@ -12,30 +13,34 @@ import { NotificationService } from '../../shared/notification.service';
 export class CajeroClients implements OnInit {
   clients: ClientItem[] = [];
   found?: ClientItem;
-  readonly searchForm;
-  readonly form;
+  editing = false;
+  importResult?: BulkResult;
+  readonly searchForm: FormGroup;
+  readonly form: FormGroup;
 
   constructor(
     formBuilder: FormBuilder,
     private readonly api: CajaApiService,
     private readonly notices: NotificationService,
   ) {
-    this.searchForm = formBuilder.nonNullable.group({
-      identification: ['', [Validators.required, Validators.pattern(/^\d{10,13}$/)]],
-    });
+    this.searchForm = formBuilder.nonNullable.group({ identification: ['', identificationValidators] });
     this.form = formBuilder.nonNullable.group({
       name: ['', Validators.required],
       lastName: ['', Validators.required],
-      identification: ['', [Validators.required, Validators.pattern(/^\d{10,13}$/)]],
+      identification: ['', identificationValidators],
       email: ['', [Validators.required, Validators.email]],
-      phoneNumber: ['', [Validators.required, Validators.pattern(/^09\d{8,}$/)]],
-      address: ['', [Validators.required, Validators.minLength(20), Validators.maxLength(100)]],
-      referenceAddress: ['', [Validators.required, Validators.minLength(20), Validators.maxLength(100)]],
+      phoneNumber: ['', phoneValidators],
+      address: ['', addressValidators],
+      referenceAddress: ['', addressValidators],
     });
   }
 
   ngOnInit(): void {
     this.reload();
+  }
+
+  error(target: FormGroup, name: string): string | null {
+    return fieldError(target, name);
   }
 
   reload(): void {
@@ -48,25 +53,68 @@ export class CajeroClients implements OnInit {
   search(): void {
     if (this.searchForm.invalid) {
       this.searchForm.markAllAsTouched();
+      this.notices.error('La identificación no cumple el formato');
       return;
     }
     this.api.findClient(this.searchForm.getRawValue().identification).subscribe({
-      next: (client) => (this.found = client),
+      next: (client) => {
+        this.found = client;
+        this.notices.success('Cliente encontrado');
+      },
       error: () => this.notices.error('Cliente no encontrado'),
     });
   }
 
-  create(): void {
+  edit(client: ClientItem): void {
+    this.found = client;
+    this.editing = true;
+    this.form.patchValue(client);
+  }
+
+  save(): void {
     if (this.form.invalid) {
       this.form.markAllAsTouched();
+      this.notices.error('Revisa los datos del cliente antes de guardar');
       return;
     }
-    this.api.createClient(this.form.getRawValue()).subscribe({
+    const value = this.form.getRawValue();
+    const request = this.editing && this.found
+      ? this.api.updateClient(this.found.id, value)
+      : this.api.createClient(value);
+    request.subscribe({
       next: () => {
-        this.notices.success('Cliente registrado');
+        this.notices.success(this.editing ? 'Cliente actualizado' : 'Cliente registrado');
+        this.editing = false;
+        this.form.reset();
         this.reload();
       },
-      error: (error) => this.notices.error(error?.error?.message ?? 'No se pudo registrar el cliente'),
+      error: (error) => this.notices.error(error?.error?.message ?? 'No se pudo guardar el cliente'),
+    });
+  }
+
+  deactivate(id: number): void {
+    this.api.deactivateClient(id).subscribe({
+      next: () => {
+        this.notices.success('Cliente desactivado');
+        this.reload();
+      },
+      error: (error) => this.notices.error(error?.error?.message ?? 'No se pudo desactivar'),
+    });
+  }
+
+  import(event: Event): void {
+    const file = (event.target as HTMLInputElement).files?.[0];
+    if (!file || !/\.(xlsx|csv)$/i.test(file.name)) {
+      this.notices.error('Selecciona un archivo .xlsx o .csv');
+      return;
+    }
+    this.api.importClients(file).subscribe({
+      next: (result) => {
+        this.importResult = result;
+        this.notices.success(`Se importaron ${result.created} clientes`);
+        this.reload();
+      },
+      error: (error) => this.notices.error(error?.error?.message ?? 'No se pudo importar el archivo'),
     });
   }
 }
