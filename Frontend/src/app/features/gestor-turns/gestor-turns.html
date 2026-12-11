@@ -1,0 +1,31 @@
+<section>
+  <h1>Asignación de turnos</h1>
+  <h2>Asignar cajero a caja</h2>
+  <form [formGroup]="assignCashier" (ngSubmit)="saveCashier()">
+    <label>Caja
+      <select formControlName="cashId">
+        @for (cash of cashes; track cash.id) {
+          <option [value]="cash.id">{{ cash.description }}</option>
+        }
+      </select>
+    </label>
+    <label>Id del cajero <input type="number" formControlName="userId" /></label>
+    <button type="submit">Asignar</button>
+  </form>
+  <h2>Generar turno</h2>
+  <form [formGroup]="generate" (ngSubmit)="saveTurn()">
+    <label>Tipo de atención <input type="number" formControlName="attentionTypeId" /></label>
+    <button type="submit">Generar</button>
+  </form>
+  <h2>Asignar turno a caja</h2>
+  <form [formGroup]="assignTurn" (ngSubmit)="linkTurn()">
+    <label>Id del turno <input type="number" formControlName="turnId" /></label>
+    <label>Id de la caja <input type="number" formControlName="cashId" /></label>
+    <button type="submit">Asignar turno</button>
+  </form>
+  <ul>
+    @for (turn of turns; track turn.id) {
+      <li>{{ turn.description }} · caja pendiente de asignar si no tiene gestor</li>
+    }
+  </ul>
+</section>
