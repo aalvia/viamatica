@@ -52,6 +52,18 @@ public class CashController {
 		return ApiResponse.of(ResponseCode.SUC_003, null);
 	}
 
+	@GetMapping("/mine")
+	@PreAuthorize("hasRole('CAJERO')")
+	ApiResponse<List<CashAssignmentResponse>> mine() {
+		return ApiResponse.of(ResponseCode.SUC_000, cashes.mine());
+	}
+
+	@GetMapping("/{cashId}/cashiers")
+	@PreAuthorize("hasAnyRole('ADMINISTRADOR','GESTOR')")
+	ApiResponse<List<CashAssignmentResponse>> assignments(@PathVariable long cashId) {
+		return ApiResponse.of(ResponseCode.SUC_000, cashes.assignments(cashId));
+	}
+
 	@PostMapping("/{cashId}/cashiers/{userId}")
 	@PreAuthorize("hasRole('GESTOR')")
 	ApiResponse<CashAssignmentResponse> assign(@PathVariable long cashId, @PathVariable long userId) {

@@ -83,7 +83,7 @@
               <td><span class="badge" [attr.data-status]="contract.status">{{ contract.status }}</span></td>
               <td>{{ contract.serviceId }}</td>
               <td>{{ contract.endAt }}</td>
-              <td><button class="danger" type="button" (click)="cancel(contract.id)">Cancelar</button></td>
+              <td><button class="danger" type="button" (click)="cancel(contract)">Cancelar</button></td>
             </tr>
           }
         </tbody>
@@ -141,8 +141,8 @@
           </div>
           @if (turn.attentionId) {
             <div class="actions">
-              <button class="secondary" type="button" (click)="advance(turn.attentionId, 'CUR')">En curso</button>
-              <button type="button" (click)="advance(turn.attentionId, 'FIN')">Finalizar</button>
+              <button class="secondary" type="button" (click)="start(turn)">En curso</button>
+              <button type="button" (click)="finish(turn)">Finalizar</button>
             </div>
           }
         </div>

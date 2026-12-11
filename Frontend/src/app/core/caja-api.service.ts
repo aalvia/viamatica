@@ -3,6 +3,7 @@ import { map, Observable } from 'rxjs';
 import { ApiClient } from './api-client';
 import {
   BulkResult,
+  CashAssignmentItem,
   CashItem,
   ClientItem,
   ContractItem,
@@ -19,8 +20,9 @@ import {
 export class CajaApiService {
   constructor(private readonly api: ApiClient) {}
 
-  users(): Observable<UserItem[]> {
-    return this.api.get<UserItem[]>('/users').pipe(map((response) => response.data));
+  users(includeInactive = false): Observable<UserItem[]> {
+    const query = includeInactive ? '?includeInactive=true' : '';
+    return this.api.get<UserItem[]>(`/users${query}`).pipe(map((response) => response.data));
   }
 
   pendingUsers(): Observable<UserItem[]> {
@@ -47,8 +49,9 @@ export class CajaApiService {
     return this.api.upload<BulkResult>('/users/import', file).pipe(map((response) => response.data));
   }
 
-  clients(): Observable<ClientItem[]> {
-    return this.api.get<ClientItem[]>('/clients').pipe(map((response) => response.data));
+  clients(includeInactive = false): Observable<ClientItem[]> {
+    const query = includeInactive ? '?includeInactive=true' : '';
+    return this.api.get<ClientItem[]>(`/clients${query}`).pipe(map((response) => response.data));
   }
 
   findClient(identification: string): Observable<ClientItem> {
@@ -85,8 +88,22 @@ export class CajaApiService {
     return this.api.get<CashItem[]>('/cashes').pipe(map((response) => response.data));
   }
 
+  myCashes(): Observable<CashAssignmentItem[]> {
+    return this.api.get<CashAssignmentItem[]>('/cashes/mine').pipe(map((response) => response.data));
+  }
+
+  cashiersOf(cashId: number): Observable<CashAssignmentItem[]> {
+    return this.api
+      .get<CashAssignmentItem[]>(`/cashes/${cashId}/cashiers`)
+      .pipe(map((response) => response.data));
+  }
+
   assignCashier(cashId: number, userId: number): Observable<unknown> {
     return this.api.post(`/cashes/${cashId}/cashiers/${userId}`, {}).pipe(map((response) => response.data));
+  }
+
+  unassignCashier(cashId: number, userId: number): Observable<void> {
+    return this.api.delete<void>(`/cashes/${cashId}/cashiers/${userId}`).pipe(map(() => undefined));
   }
 
   openSession(cashId: number): Observable<unknown> {

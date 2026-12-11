@@ -55,6 +55,14 @@ export interface CashItem {
   active: boolean;
 }
 
+export interface CashAssignmentItem {
+  userId: number;
+  cashId: number;
+  active: boolean;
+  sessionActive: boolean;
+  sessionStartedAt: string | null;
+}
+
 export interface ServiceItem {
   id: number;
   name: string;

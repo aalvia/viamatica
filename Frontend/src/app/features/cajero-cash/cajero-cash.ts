@@ -1,8 +1,17 @@
 import { ChangeDetectorRef, Component, OnInit } from '@angular/core';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
-import { CashItem, ClientItem, ContractItem, PaymentMethodItem, ServiceItem, TurnItem } from '../../core/models/api-response';
+import { attentionStatusLabel, attentionTypeLabel } from '../../core/attention';
 import { CajaApiService } from '../../core/caja-api.service';
 import { fieldError, identificationValidators } from '../../core/form-rules';
+import {
+  CashAssignmentItem,
+  CashItem,
+  ClientItem,
+  ContractItem,
+  PaymentMethodItem,
+  ServiceItem,
+  TurnItem,
+} from '../../core/models/api-response';
 import { NotificationService } from '../../shared/notification.service';
 
 @Component({
@@ -12,11 +21,14 @@ import { NotificationService } from '../../shared/notification.service';
 })
 export class CajeroCash implements OnInit {
   cashes: CashItem[] = [];
+  assignments: CashAssignmentItem[] = [];
   services: ServiceItem[] = [];
   methods: PaymentMethodItem[] = [];
   turns: TurnItem[] = [];
   contracts: ContractItem[] = [];
   client?: ClientItem;
+  readonly typeLabel = attentionTypeLabel;
+  readonly statusLabel = attentionStatusLabel;
   readonly sessionForm: FormGroup;
   readonly searchForm: FormGroup;
   readonly contractForm: FormGroup;
@@ -48,17 +60,49 @@ export class CajeroCash implements OnInit {
       contractId: [null, Validators.required],
       paymentMethodId: [null, Validators.required],
     });
+    this.paymentForm.controls['contractId'].valueChanges.subscribe((contractId) => this.suggestAmount(contractId));
   }
 
   ngOnInit(): void {
     this.api.cashes().subscribe({ next: (cashes) => this.assign(() => (this.cashes = cashes)) });
     this.api.services().subscribe({ next: (services) => this.assign(() => (this.services = services)) });
     this.api.paymentMethods().subscribe({ next: (methods) => this.assign(() => (this.methods = methods)) });
-    this.api.turns().subscribe({ next: (turns) => this.assign(() => (this.turns = turns)) });
+    this.loadAssignments();
+    this.loadTurns();
+  }
+
+  get operating(): CashAssignmentItem | undefined {
+    return this.assignments.find((assignment) => assignment.sessionActive);
+  }
+
+  get myTurns(): TurnItem[] {
+    const mine = new Set(this.assignments.map((assignment) => assignment.cashId));
+    return this.turns.filter((turn) => turn.cashId !== null && mine.has(turn.cashId));
+  }
+
+  get currentContracts(): ContractItem[] {
+    return this.contracts.filter((contract) => contract.status === 'VIG');
   }
 
   error(form: FormGroup, name: string): string | null {
     return fieldError(form, name);
+  }
+
+  cashName(cashId: number | null): string {
+    return this.cashes.find((cash) => cash.id === cashId)?.description ?? `Caja ${cashId}`;
+  }
+
+  serviceName(serviceId: number): string {
+    const service = this.services.find((item) => item.id === serviceId);
+    return service ? `${service.name} · ${service.speedMbps} Mbps` : `Servicio ${serviceId}`;
+  }
+
+  methodName(methodId: number): string {
+    return this.methods.find((method) => method.id === methodId)?.description ?? `Forma de pago ${methodId}`;
+  }
+
+  contractLabel(contract: ContractItem): string {
+    return `#${contract.id} · ${this.serviceName(contract.serviceId)} · ${contract.status}`;
   }
 
   open(): void {
@@ -68,20 +112,32 @@ export class CajeroCash implements OnInit {
       return;
     }
     this.api.openSession(Number(this.sessionForm.getRawValue().cashId)).subscribe({
-      next: () => this.notices.success('Sesión de caja abierta'),
+      next: () => {
+        this.notices.success('Sesión de caja abierta');
+        this.loadAssignments();
+      },
       error: (error) => this.notices.error(error?.error?.message ?? 'No se pudo abrir la caja'),
     });
   }
 
   close(): void {
-    if (this.sessionForm.invalid) {
-      this.sessionForm.markAllAsTouched();
+    const operating = this.operating;
+    if (!operating) {
+      this.notices.error('No tienes una sesión de caja abierta');
       return;
     }
-    this.api.closeSession(Number(this.sessionForm.getRawValue().cashId)).subscribe({
-      next: () => this.notices.success('Sesión de caja cerrada'),
+    this.api.closeSession(operating.cashId).subscribe({
+      next: () => {
+        this.notices.success('Sesión de caja cerrada');
+        this.loadAssignments();
+      },
       error: (error) => this.notices.error(error?.error?.message ?? 'No se pudo cerrar la caja'),
     });
+  }
+
+  refresh(): void {
+    this.loadAssignments();
+    this.loadTurns();
   }
 
   search(): void {
@@ -92,19 +148,52 @@ export class CajeroCash implements OnInit {
     }
     this.api.findClient(this.searchForm.getRawValue().identification).subscribe({
       next: (client) => {
-        this.client = client;
-        this.view.markForCheck();
+        this.select(client);
         this.notices.success('Cliente encontrado');
-        this.loadContracts();
       },
-      error: () => this.notices.error('Cliente no encontrado'),
+      error: () => this.notices.error('Cliente no encontrado. Regístralo en Clientes'),
+    });
+  }
+
+  attend(turn: TurnItem): void {
+    if (!this.client) {
+      this.notices.error('Busca al cliente por su identificación antes de atender el turno');
+      return;
+    }
+    this.api.attendTurn(turn.id, this.client.id).subscribe({
+      next: () => {
+        this.notices.success(`Atendiendo el turno ${turn.description}`);
+        this.loadTurns();
+      },
+      error: (error) => this.notices.error(error?.error?.message ?? 'No se pudo atender el turno'),
+    });
+  }
+
+  start(turn: TurnItem): void {
+    this.advance(turn, 'CUR', () => {
+      this.notices.success(`Atendiendo el turno ${turn.description}`);
+      this.showClient(turn);
+    });
+  }
+
+  finish(turn: TurnItem): void {
+    this.advance(turn, 'FIN', () => this.notices.success(`Turno ${turn.description} finalizado`));
+  }
+
+  showClient(turn: TurnItem): void {
+    if (!turn.clientId) {
+      return;
+    }
+    this.api.client(turn.clientId).subscribe({
+      next: (client) => this.select(client),
+      error: (error) => this.notices.error(error?.error?.message ?? 'No se pudo cargar el cliente'),
     });
   }
 
   contract(): void {
     if (!this.client || this.contractForm.invalid) {
       this.contractForm.markAllAsTouched();
-      this.notices.error('Busca un cliente y completa el contrato');
+      this.notices.error('Busca un cliente y elige el servicio y la forma de pago');
       return;
     }
     const value = this.contractForm.getRawValue();
@@ -119,6 +208,7 @@ export class CajeroCash implements OnInit {
       .subscribe({
         next: () => {
           this.notices.success('Servicio contratado');
+          this.contractForm.reset();
           this.loadContracts();
         },
         error: (error) => this.notices.error(error?.error?.message ?? 'No se pudo contratar'),
@@ -128,6 +218,7 @@ export class CajeroCash implements OnInit {
   pay(): void {
     if (!this.client || this.paymentForm.invalid) {
       this.paymentForm.markAllAsTouched();
+      this.notices.error('Elige el contrato e ingresa un monto mayor a cero');
       return;
     }
     const value = this.paymentForm.getRawValue();
@@ -138,7 +229,10 @@ export class CajeroCash implements OnInit {
         amount: Number(value.amount),
       })
       .subscribe({
-        next: () => this.notices.success('Pago registrado'),
+        next: () => {
+          this.notices.success('Pago registrado');
+          this.paymentForm.reset();
+        },
         error: (error) => this.notices.error(error?.error?.message ?? 'No se pudo registrar el pago'),
       });
   }
@@ -146,12 +240,14 @@ export class CajeroCash implements OnInit {
   changeService(): void {
     if (this.changeServiceForm.invalid) {
       this.changeServiceForm.markAllAsTouched();
+      this.notices.error('Elige el contrato vigente y el nuevo servicio');
       return;
     }
     const value = this.changeServiceForm.getRawValue();
     this.api.changeService(Number(value.contractId), Number(value.newServiceId)).subscribe({
       next: () => {
         this.notices.success('Servicio sustituido. La fecha fin se mantiene');
+        this.changeServiceForm.reset();
         this.loadContracts();
       },
       error: (error) => this.notices.error(error?.error?.message ?? 'No se pudo cambiar el servicio'),
@@ -161,33 +257,76 @@ export class CajeroCash implements OnInit {
   changePayment(): void {
     if (this.changePaymentForm.invalid) {
       this.changePaymentForm.markAllAsTouched();
+      this.notices.error('Elige el contrato y la nueva forma de pago');
       return;
     }
     const value = this.changePaymentForm.getRawValue();
     this.api.changePaymentMethod(Number(value.contractId), Number(value.paymentMethodId)).subscribe({
-      next: () => this.notices.success('Forma de pago actualizada'),
+      next: () => {
+        this.notices.success('Forma de pago actualizada');
+        this.changePaymentForm.reset();
+        this.loadContracts();
+      },
       error: (error) => this.notices.error(error?.error?.message ?? 'No se pudo cambiar la forma de pago'),
     });
   }
 
-  cancel(contractId: number): void {
-    this.api.cancelContract(contractId).subscribe({
+  cancel(contract: ContractItem): void {
+    this.api.cancelContract(contract.id).subscribe({
       next: () => {
-        this.notices.success('Contrato cancelado');
+        this.notices.success(`Contrato #${contract.id} cancelado`);
         this.loadContracts();
       },
       error: (error) => this.notices.error(error?.error?.message ?? 'No se pudo cancelar'),
     });
   }
 
-  advance(attentionId: number | null, status: string): void {
-    if (!attentionId) {
-      this.notices.error('Este turno todavía no tiene una atención');
+  private advance(turn: TurnItem, status: string, done: () => void): void {
+    if (!turn.attentionId) {
       return;
     }
-    this.api.advanceAttention(attentionId, status).subscribe({
-      next: () => this.notices.success('Turno actualizado'),
+    this.api.advanceAttention(turn.attentionId, status).subscribe({
+      next: () => {
+        done();
+        this.loadTurns();
+      },
       error: (error) => this.notices.error(error?.error?.message ?? 'No se pudo actualizar el turno'),
+    });
+  }
+
+  private select(client: ClientItem): void {
+    this.client = client;
+    this.searchForm.patchValue({ identification: client.identification });
+    this.view.markForCheck();
+    this.loadContracts();
+  }
+
+  private suggestAmount(contractId: number | null): void {
+    const contract = this.contracts.find((item) => item.id === contractId);
+    const price = this.services.find((service) => service.id === contract?.serviceId)?.price;
+    if (price !== undefined) {
+      this.paymentForm.patchValue({ amount: price }, { emitEvent: false });
+    }
+  }
+
+  private loadAssignments(): void {
+    this.api.myCashes().subscribe({
+      next: (assignments) =>
+        this.assign(() => {
+          this.assignments = assignments;
+          const selected = assignments.find((assignment) => assignment.sessionActive) ?? assignments[0];
+          if (selected && !this.sessionForm.getRawValue().cashId) {
+            this.sessionForm.patchValue({ cashId: selected.cashId });
+          }
+        }),
+      error: () => this.notices.error('No se pudieron cargar tus cajas'),
+    });
+  }
+
+  private loadTurns(): void {
+    this.api.turns().subscribe({
+      next: (turns) => this.assign(() => (this.turns = turns)),
+      error: () => this.notices.error('No se pudieron cargar los turnos'),
     });
   }
 
@@ -196,10 +335,7 @@ export class CajeroCash implements OnInit {
       return;
     }
     this.api.contracts(this.client.id).subscribe({
-      next: (contracts) => {
-        this.contracts = contracts;
-        this.view.markForCheck();
-      },
+      next: (contracts) => this.assign(() => (this.contracts = contracts)),
     });
   }
 

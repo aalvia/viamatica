@@ -73,6 +73,21 @@ public class CashService {
 		cashes.deactivateAssignment(userId, cashId);
 	}
 
+	@Transactional(readOnly = true)
+	public List<CashAssignmentResponse> assignments(long cashId) {
+		cashes.findById(cashId).orElseThrow(() -> new EntityNotFoundException("Caja", cashId));
+		return cashes.findActiveAssignments(cashId).stream().map(this::toResponse).toList();
+	}
+
+	@Transactional(readOnly = true)
+	public List<CashAssignmentResponse> mine() {
+		UserAccount cashier = currentUser.require();
+		return cashes.findAll().stream()
+				.flatMap(cash -> cashes.findAssignment(cashier.id(), cash.id()).stream())
+				.map(this::toResponse)
+				.toList();
+	}
+
 	@Transactional
 	public CashAssignmentResponse openSession(long cashId) {
 		UserAccount cashier = currentUser.require();
