@@ -49,7 +49,7 @@ public class ClientService {
 		if (clients.findByIdentification(request.identification()).isPresent()) {
 			throw new DomainException(ResponseCode.NEG_002);
 		}
-		Client saved = clients.save(toModel(null, request, null));
+		Client saved = clients.save(toModel(null, request, null, ClientStatusEnum.ACT));
 		return toResponse(saved);
 	}
 
@@ -59,7 +59,7 @@ public class ClientService {
 		clients.findByIdentification(request.identification()).filter(found -> !found.id().equals(id)).ifPresent(found -> {
 			throw new DomainException(ResponseCode.NEG_002);
 		});
-		return toResponse(clients.save(toModel(current.id(), request, current.userId())));
+		return toResponse(clients.save(toModel(current.id(), request, current.userId(), current.status())));
 	}
 
 	@Transactional
@@ -67,11 +67,17 @@ public class ClientService {
 		clients.deactivate(id);
 	}
 
-	private Client toModel(Long id, ClientRequest request, Long userId) {
+	@Transactional
+	public ClientResponse activate(long id) {
+		Client current = clients.findById(id).orElseThrow(() -> new EntityNotFoundException("Cliente", id));
+		return toResponse(clients.save(current.activate()));
+	}
+
+	private Client toModel(Long id, ClientRequest request, Long userId, ClientStatusEnum status) {
 		return Client.restore(id, request.name(), request.lastName(), new Identification(request.identification()),
 				new EmailAddress(request.email()), new PhoneNumber(request.phoneNumber()),
-				AddressLine.address(request.address()), AddressLine.reference(request.referenceAddress()),
-				ClientStatusEnum.ACT, userId);
+				AddressLine.address(request.address()), AddressLine.reference(request.referenceAddress()), status,
+				userId);
 	}
 
 	private ClientResponse toResponse(Client client) {

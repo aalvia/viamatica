@@ -24,7 +24,15 @@ public class CurrentUser {
 				|| "anonymousUser".equals(authentication.getPrincipal())) {
 			throw new DomainException(ResponseCode.AUT_002);
 		}
-		return users.findByUsername(authentication.getName())
+		UserAccount user = users.findByUsername(authentication.getName())
 				.orElseThrow(() -> new DomainException(ResponseCode.AUT_002));
+		switch (user.status()) {
+			case BLO -> throw new DomainException(ResponseCode.AUT_006);
+			case INA -> throw new DomainException(ResponseCode.AUT_007);
+			case PEN -> throw new DomainException(ResponseCode.AUT_005);
+			default -> {
+			}
+		}
+		return user;
 	}
 }

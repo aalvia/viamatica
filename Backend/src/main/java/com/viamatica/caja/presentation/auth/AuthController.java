@@ -51,6 +51,12 @@ public class AuthController {
 		return ApiResponse.of(ResponseCode.SUC_000, authService.login(request));
 	}
 
+	@PostMapping("/logout")
+	ApiResponse<Void> logout() {
+		authService.logout(currentUser.require());
+		return ApiResponse.of(ResponseCode.SUC_002, null);
+	}
+
 	@PostMapping("/password-recovery")
 	ApiResponse<PasswordRecoveryResponse> recover(@Valid @RequestBody PasswordRecoveryRequest request) {
 		return ApiResponse.of(ResponseCode.SUC_000, authService.recoverPassword(request));

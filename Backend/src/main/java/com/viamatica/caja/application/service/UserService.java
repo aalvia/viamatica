@@ -126,6 +126,10 @@ public class UserService {
 		if (actor.role() != RoleEnum.ADMINISTRADOR) {
 			throw new DomainException(ResponseCode.AUT_004);
 		}
+		UserAccount target = users.findById(id).orElseThrow(() -> new EntityNotFoundException("Usuario", id));
+		if (target.role() != RoleEnum.GESTOR && target.role() != RoleEnum.CAJERO) {
+			throw new DomainException(ResponseCode.AUT_004, "Solo se desactivan gestores y cajeros");
+		}
 		users.deactivate(id);
 	}
 

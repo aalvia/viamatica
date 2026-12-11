@@ -13,6 +13,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.viamatica.caja.application.dto.AttendTurnRequest;
 import com.viamatica.caja.application.dto.GenerateTurnRequest;
 import com.viamatica.caja.application.dto.TurnAssignRequest;
 import com.viamatica.caja.application.dto.TurnResponse;
@@ -39,6 +40,12 @@ public class TurnController {
 		return ApiResponse.of(ResponseCode.SUC_000, turns.findAll());
 	}
 
+	@GetMapping("/{id}")
+	@PreAuthorize("hasAnyRole('ADMINISTRADOR','GESTOR','CAJERO')")
+	ApiResponse<TurnResponse> findById(@PathVariable long id) {
+		return ApiResponse.of(ResponseCode.SUC_000, turns.findById(id));
+	}
+
 	@GetMapping("/client/{clientId}")
 	@PreAuthorize("hasAnyRole('CAJERO','CLIENTE')")
 	ApiResponse<List<TurnResponse>> findByClient(@PathVariable long clientId) {
@@ -56,6 +63,13 @@ public class TurnController {
 	@PreAuthorize("hasRole('GESTOR')")
 	ApiResponse<TurnResponse> assign(@PathVariable long id, @Valid @RequestBody TurnAssignRequest request) {
 		return ApiResponse.of(ResponseCode.SUC_002, turns.assign(id, request));
+	}
+
+	@PostMapping("/{id}/attention")
+	@ResponseStatus(HttpStatus.CREATED)
+	@PreAuthorize("hasRole('CAJERO')")
+	ApiResponse<TurnResponse> attend(@PathVariable long id, @Valid @RequestBody AttendTurnRequest request) {
+		return ApiResponse.of(ResponseCode.SUC_001, turns.attend(id, request));
 	}
 
 	@PatchMapping("/attentions/{id}/status/{status}")

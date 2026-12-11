@@ -9,6 +9,7 @@ import com.viamatica.caja.domain.model.CashRegister;
 import com.viamatica.caja.domain.model.Client;
 import com.viamatica.caja.domain.model.ServiceContract;
 import com.viamatica.caja.domain.model.UserAccount;
+import com.viamatica.caja.domain.model.enums.ClientStatusEnum;
 import com.viamatica.caja.domain.model.enums.ResponseCode;
 import com.viamatica.caja.domain.model.enums.RoleEnum;
 import com.viamatica.caja.domain.model.enums.UserStatusEnum;
@@ -50,8 +51,26 @@ public class OperationGuard {
 		throw new DomainException(ResponseCode.NEG_004, "Debe abrir la sesión de su caja antes de operar");
 	}
 
+	public void requireCashierSessionOn(Long cashId) {
+		if (cashId == null) {
+			throw new DomainException(ResponseCode.NEG_018);
+		}
+		UserAccount cashier = currentUser.require();
+		if (cashier.role() != RoleEnum.CAJERO) {
+			throw new DomainException(ResponseCode.AUT_004);
+		}
+		boolean operating = cashes.findAssignment(cashier.id(), cashId).filter(CashAssignment::sessionActive)
+				.isPresent();
+		if (!operating) {
+			throw new DomainException(ResponseCode.NEG_004, "Abra la sesión de la caja del turno antes de atenderlo");
+		}
+	}
+
 	public Client requireClientReady(long clientId) {
 		Client client = clients.findById(clientId).orElseThrow(() -> new EntityNotFoundException("Cliente", clientId));
+		if (client.status() == ClientStatusEnum.INA) {
+			throw new DomainException(ResponseCode.NEG_017);
+		}
 		if (client.userId() != null) {
 			users.findById(client.userId()).ifPresent(owner -> {
 				if (owner.role() == RoleEnum.CLIENTE && owner.status() == UserStatusEnum.PEN) {

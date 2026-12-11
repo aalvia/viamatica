@@ -8,8 +8,10 @@ import java.time.Instant;
 import org.junit.jupiter.api.Test;
 
 import com.viamatica.caja.domain.exception.DomainException;
+import com.viamatica.caja.domain.model.Attention;
 import com.viamatica.caja.domain.model.CashAssignment;
 import com.viamatica.caja.domain.model.ServiceContract;
+import com.viamatica.caja.domain.model.enums.AttentionStatusEnum;
 import com.viamatica.caja.domain.model.enums.ContractStatusEnum;
 import com.viamatica.caja.domain.model.enums.ResponseCode;
 import com.viamatica.caja.domain.model.vo.PlainPassword;
@@ -37,6 +39,16 @@ class DomainRulesTest {
 				Instant.parse("2027-01-14T23:00:00Z"), 1L, ContractStatusEnum.REN, 8L, 1L);
 		DomainException exception = assertThrows(DomainException.class, renewed::assertCanChangeService);
 		assertEquals(ResponseCode.NEG_006, exception.responseCode());
+	}
+
+	@Test
+	void attentionMovesFromRequestedToInProgressAndThenToFinished() {
+		Attention requested = Attention.restore(1L, 1L, 8L, 1L, AttentionStatusEnum.SOL);
+		Attention finished = requested.advance(AttentionStatusEnum.CUR).advance(AttentionStatusEnum.FIN);
+		assertEquals(AttentionStatusEnum.FIN, finished.status());
+		DomainException skipped = assertThrows(DomainException.class, () -> requested.advance(AttentionStatusEnum.FIN));
+		assertEquals(ResponseCode.NEG_020, skipped.responseCode());
+		assertThrows(DomainException.class, () -> finished.advance(AttentionStatusEnum.CUR));
 	}
 
 	@Test

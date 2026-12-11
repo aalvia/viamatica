@@ -88,16 +88,49 @@ export interface TurnItem {
   attentionTypeId: number;
   status: string | null;
   attentionId: number | null;
+  cashId: number | null;
+  clientId: number | null;
+}
+
+export interface CashIndicator {
+  id: number;
+  description: string;
+  cashiers: number;
+  operatedBy: string | null;
+  turns: number;
+  attended: number;
+}
+
+export interface CashierIndicator {
+  username: string;
+  status: string;
+  cashes: string;
+  operating: boolean;
+  logins: number;
+}
+
+export interface GestorIndicator {
+  username: string;
+  status: string;
+  turnsAssigned: number;
+  usersCreated: number;
+  logins: number;
 }
 
 export interface DashboardItem {
   activeSessions: number;
   inactiveSessions: number;
   blockedUsers: number;
+  pendingUsers: number;
+  inactiveUsers: number;
   cashes: number;
   cashiers: number;
   gestores: number;
   turnsInRange: number;
+  attendedInRange: number;
+  cashDetail: CashIndicator[];
+  cashierDetail: CashierIndicator[];
+  gestorDetail: GestorIndicator[];
 }
 
 export interface HomeSummary {

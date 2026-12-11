@@ -21,6 +21,10 @@ public enum AttentionStatusEnum {
 		return description;
 	}
 
+	public boolean canMoveTo(AttentionStatusEnum target) {
+		return (this == SOL && target == CUR) || (this == CUR && target == FIN);
+	}
+
 	public static AttentionStatusEnum fromCode(String code) {
 		try {
 			return AttentionStatusEnum.valueOf(code);

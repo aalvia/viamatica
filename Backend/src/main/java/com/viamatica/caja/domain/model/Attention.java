@@ -1,6 +1,8 @@
 package com.viamatica.caja.domain.model;
 
+import com.viamatica.caja.domain.exception.DomainException;
 import com.viamatica.caja.domain.model.enums.AttentionStatusEnum;
+import com.viamatica.caja.domain.model.enums.ResponseCode;
 
 public final class Attention {
 
@@ -23,7 +25,14 @@ public final class Attention {
 		return new Attention(id, turnId, clientId, attentionTypeId, status);
 	}
 
+	public static Attention start(long turnId, long clientId, long attentionTypeId) {
+		return new Attention(null, turnId, clientId, attentionTypeId, AttentionStatusEnum.CUR);
+	}
+
 	public Attention advance(AttentionStatusEnum newStatus) {
+		if (!status.canMoveTo(newStatus)) {
+			throw new DomainException(ResponseCode.NEG_020);
+		}
 		return new Attention(id, turnId, clientId, attentionTypeId, newStatus);
 	}
 

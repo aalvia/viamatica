@@ -1,5 +1,6 @@
-import { Component } from '@angular/core';
+import { Component, signal } from '@angular/core';
 import { FormBuilder, FormGroup } from '@angular/forms';
+import { Router } from '@angular/router';
 import { AuthService } from '../../core/auth.service';
 import { fieldError, passwordValidators, usernameValidators } from '../../core/form-rules';
 import { NotificationService } from '../../shared/notification.service';
@@ -12,11 +13,12 @@ import { NotificationService } from '../../shared/notification.service';
 export class Recover {
   readonly requestForm: FormGroup;
   readonly resetForm: FormGroup;
-  resetToken = '';
+  readonly resetToken = signal('');
 
   constructor(
     formBuilder: FormBuilder,
     private readonly auth: AuthService,
+    private readonly router: Router,
     private readonly notices: NotificationService,
   ) {
     this.requestForm = formBuilder.nonNullable.group({
@@ -39,7 +41,7 @@ export class Recover {
     }
     this.auth.recover(this.requestForm.getRawValue().username).subscribe({
       next: (token) => {
-        this.resetToken = token;
+        this.resetToken.set(token);
         this.notices.success('Token generado. Define la nueva contraseña');
       },
       error: (error) => this.notices.error(error?.error?.message ?? 'No se pudo recuperar la contraseña'),
@@ -47,7 +49,7 @@ export class Recover {
   }
 
   reset(): void {
-    if (!this.resetToken) {
+    if (!this.resetToken()) {
       this.notices.error('Primero solicita el token de recuperación');
       return;
     }
@@ -56,8 +58,11 @@ export class Recover {
       this.notices.error('La contraseña no cumple el formato');
       return;
     }
-    this.auth.reset(this.resetToken, this.resetForm.getRawValue().password).subscribe({
-      next: () => this.notices.success('Contraseña actualizada'),
+    this.auth.reset(this.resetToken(), this.resetForm.getRawValue().password).subscribe({
+      next: () => {
+        this.notices.success('Contraseña actualizada. Ya puedes ingresar');
+        void this.router.navigate(['/auth/login']);
+      },
       error: (error) => this.notices.error(error?.error?.message ?? 'No se pudo actualizar la contraseña'),
     });
   }

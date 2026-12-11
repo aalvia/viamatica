@@ -16,6 +16,7 @@ import com.viamatica.caja.domain.model.CashRegister;
 import com.viamatica.caja.domain.model.UserAccount;
 import com.viamatica.caja.domain.model.enums.ResponseCode;
 import com.viamatica.caja.domain.model.enums.RoleEnum;
+import com.viamatica.caja.domain.model.enums.UserStatusEnum;
 import com.viamatica.caja.domain.repository.CashRepository;
 import com.viamatica.caja.domain.repository.UserRepository;
 
@@ -53,6 +54,9 @@ public class CashService {
 		UserAccount cashier = users.findById(userId).orElseThrow(() -> new EntityNotFoundException("Usuario", userId));
 		if (cashier.role() != RoleEnum.CAJERO) {
 			throw new DomainException(ResponseCode.NEG_005);
+		}
+		if (cashier.status() != UserStatusEnum.ACT) {
+			throw new DomainException(ResponseCode.NEG_005, "Solo se asigna a la caja un cajero activo");
 		}
 		if (cashes.findAssignment(userId, cashId).filter(CashAssignment::active).isPresent()) {
 			return toResponse(cashes.findAssignment(userId, cashId).orElseThrow());

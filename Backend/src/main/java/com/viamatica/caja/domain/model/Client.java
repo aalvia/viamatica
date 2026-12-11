@@ -50,6 +50,11 @@ public final class Client {
 				ClientStatusEnum.INA, userId);
 	}
 
+	public Client activate() {
+		return new Client(id, name, lastName, identification, email, phoneNumber, address, reference,
+				ClientStatusEnum.ACT, userId);
+	}
+
 	public Client linkUser(long linkedUserId) {
 		return new Client(id, name, lastName, identification, email, phoneNumber, address, reference, status,
 				linkedUserId);

@@ -21,6 +21,8 @@ import com.viamatica.caja.domain.exception.DomainException;
 import com.viamatica.caja.domain.exception.EntityNotFoundException;
 import com.viamatica.caja.domain.model.Attention;
 import com.viamatica.caja.domain.model.AttentionType;
+import com.viamatica.caja.domain.model.CashAssignment;
+import com.viamatica.caja.domain.model.CashRegister;
 import com.viamatica.caja.domain.model.Client;
 import com.viamatica.caja.domain.model.Turn;
 import com.viamatica.caja.domain.model.UserAccount;
@@ -37,6 +39,7 @@ import com.viamatica.caja.domain.model.vo.Identification;
 import com.viamatica.caja.domain.model.vo.PhoneNumber;
 import com.viamatica.caja.domain.model.vo.PlainPassword;
 import com.viamatica.caja.domain.model.vo.Username;
+import com.viamatica.caja.domain.repository.CashRepository;
 import com.viamatica.caja.domain.repository.ClientRepository;
 import com.viamatica.caja.domain.repository.MenuRepository;
 import com.viamatica.caja.domain.repository.TurnRepository;
@@ -52,17 +55,19 @@ public class AuthService {
 	private final ClientRepository clients;
 	private final TurnRepository turns;
 	private final UserSessionRepository sessions;
+	private final CashRepository cashes;
 	private final MenuRepository menus;
 	private final PasswordHasher passwordHasher;
 	private final JwtTokenService tokens;
 
 	public AuthService(UserRepository users, ClientRepository clients, TurnRepository turns,
-			UserSessionRepository sessions, MenuRepository menus, PasswordHasher passwordHasher,
+			UserSessionRepository sessions, CashRepository cashes, MenuRepository menus, PasswordHasher passwordHasher,
 			JwtTokenService tokens) {
 		this.users = users;
 		this.clients = clients;
 		this.turns = turns;
 		this.sessions = sessions;
+		this.cashes = cashes;
 		this.menus = menus;
 		this.passwordHasher = passwordHasher;
 		this.tokens = tokens;
@@ -85,13 +90,23 @@ public class AuthService {
 				user.username().value(), user.role().name());
 	}
 
+	@Transactional
+	public void logout(UserAccount user) {
+		sessions.findActiveByUser(user.id()).ifPresent(session -> sessions.close(session.id(), Instant.now()));
+		if (user.role() != RoleEnum.CAJERO) {
+			return;
+		}
+		for (CashRegister cash : cashes.findAll()) {
+			cashes.findAssignment(user.id(), cash.id()).filter(CashAssignment::sessionActive)
+					.ifPresent(assignment -> cashes.saveAssignment(assignment.closeSession()));
+		}
+	}
+
 	@Transactional(readOnly = true)
 	public PasswordRecoveryResponse recoverPassword(PasswordRecoveryRequest request) {
 		UserAccount user = users.findByUsername(request.username())
 				.orElseThrow(() -> new EntityNotFoundException("Usuario", request.username()));
-		if (user.status() == UserStatusEnum.BLO) {
-			throw new DomainException(ResponseCode.AUT_006);
-		}
+		requireRecoverable(user);
 		return new PasswordRecoveryResponse(tokens.generateResetToken(user), tokens.resetMinutes());
 	}
 
@@ -101,9 +116,7 @@ public class AuthService {
 		new PlainPassword(request.password());
 		UserAccount user = users.findById(principal.userId())
 				.orElseThrow(() -> new EntityNotFoundException("Usuario", principal.userId()));
-		if (user.status() == UserStatusEnum.BLO) {
-			throw new DomainException(ResponseCode.AUT_006);
-		}
+		requireRecoverable(user);
 		users.save(UserAccount.restore(user.id(), user.username(), user.email(),
 				new HashedPassword(passwordHasher.hash(request.password())), user.role(), user.status(),
 				user.createdAt(), user.createdBy(), user.approvedBy(), user.approvedAt()));
@@ -168,7 +181,16 @@ public class AuthService {
 				: user;
 		return new RegistrationTurnResponse(approved.id(), approved.status().code(),
 				new TurnResponse(turn.id(), turn.code().value(), turn.attentionTypeId(), AttentionStatusEnum.SOL.code(),
-						attention.id()));
+						attention.id(), turn.cashId(), client.id()));
+	}
+
+	private static void requireRecoverable(UserAccount user) {
+		if (user.status() == UserStatusEnum.BLO) {
+			throw new DomainException(ResponseCode.AUT_006);
+		}
+		if (user.status() == UserStatusEnum.INA) {
+			throw new DomainException(ResponseCode.AUT_007);
+		}
 	}
 
 	private UserAccount authenticate(String username, String password, boolean requireActive) {

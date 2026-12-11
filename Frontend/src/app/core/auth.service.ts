@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { map, Observable, tap } from 'rxjs';
+import { finalize, map, Observable, tap } from 'rxjs';
 import { ApiClient } from './api-client';
 import { LoginResponse, MenuOption } from './models/api-response';
 import { SessionService } from './session.service';
@@ -52,7 +52,10 @@ export class AuthService {
     return this.api.get<MenuOption[]>('/auth/menu').pipe(map((response) => response.data));
   }
 
-  logout(): void {
-    this.session.clear();
+  logout(): Observable<void> {
+    return this.api.post<void>('/auth/logout', {}).pipe(
+      map(() => undefined),
+      finalize(() => this.session.clear()),
+    );
   }
 }

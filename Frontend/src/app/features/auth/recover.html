@@ -10,7 +10,7 @@
     </div>
     <button type="submit">Solicitar token</button>
   </form>
-  @if (resetToken) {
+  @if (resetToken()) {
     <form class="stack" [formGroup]="resetForm" (ngSubmit)="reset()">
       <div class="field">
         <label>Nueva contraseña <input type="password" formControlName="password" /></label>

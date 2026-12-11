@@ -31,7 +31,13 @@ export class Layout implements OnInit {
   }
 
   logout(): void {
-    this.auth.logout();
+    this.auth.logout().subscribe({
+      complete: () => this.leave(),
+      error: () => this.leave(),
+    });
+  }
+
+  private leave(): void {
     void this.router.navigate(['/auth/login']);
   }
 }

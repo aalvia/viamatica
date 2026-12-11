@@ -65,8 +65,16 @@ export class CajaApiService {
     return this.api.put<ClientItem>(`/clients/${id}`, body).pipe(map((response) => response.data));
   }
 
+  client(id: number): Observable<ClientItem> {
+    return this.api.get<ClientItem>(`/clients/${id}`).pipe(map((response) => response.data));
+  }
+
   deactivateClient(id: number): Observable<void> {
     return this.api.delete<void>(`/clients/${id}`).pipe(map(() => undefined));
+  }
+
+  activateClient(id: number): Observable<ClientItem> {
+    return this.api.patch<ClientItem>(`/clients/${id}/activate`, {}).pipe(map((response) => response.data));
   }
 
   importClients(file: File): Observable<BulkResult> {
@@ -139,6 +147,12 @@ export class CajaApiService {
 
   assignTurn(turnId: number, cashId: number): Observable<TurnItem> {
     return this.api.patch<TurnItem>(`/turns/${turnId}/assign`, { cashId }).pipe(map((response) => response.data));
+  }
+
+  attendTurn(turnId: number, clientId: number): Observable<TurnItem> {
+    return this.api
+      .post<TurnItem>(`/turns/${turnId}/attention`, { clientId })
+      .pipe(map((response) => response.data));
   }
 
   advanceAttention(attentionId: number, status: string): Observable<TurnItem> {

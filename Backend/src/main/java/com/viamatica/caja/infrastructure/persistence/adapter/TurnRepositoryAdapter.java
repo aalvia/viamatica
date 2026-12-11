@@ -137,6 +137,16 @@ public class TurnRepositoryAdapter implements TurnRepository {
 	}
 
 	@Override
+	public Optional<Attention> findAttentionByTurn(long turnId) {
+		return attentions.findByTurn_Id(turnId).map(this::toDomain);
+	}
+
+	@Override
+	public List<Attention> findAttentions() {
+		return attentions.findAll().stream().map(this::toDomain).toList();
+	}
+
+	@Override
 	public List<Attention> findAttentionsByClient(long clientId) {
 		return attentions.findByClient_Id(clientId).stream().map(this::toDomain).toList();
 	}

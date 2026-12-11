@@ -25,5 +25,9 @@ public interface TurnRepository {
 
 	java.util.Optional<Attention> findAttentionById(long id);
 
+	Optional<Attention> findAttentionByTurn(long turnId);
+
+	List<Attention> findAttentions();
+
 	List<Attention> findAttentionsByClient(long clientId);
 }

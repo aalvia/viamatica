@@ -1,34 +1,47 @@
 package com.viamatica.caja.application.service;
 
-import java.time.Instant;
-import java.time.temporal.ChronoUnit;
+import java.util.Comparator;
 import java.util.List;
+import java.util.Map;
+import java.util.function.Function;
+import java.util.stream.Collectors;
 
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import com.viamatica.caja.application.dto.AttendTurnRequest;
 import com.viamatica.caja.application.dto.GenerateTurnRequest;
 import com.viamatica.caja.application.dto.TurnAssignRequest;
 import com.viamatica.caja.application.dto.TurnResponse;
 import com.viamatica.caja.domain.exception.DomainException;
 import com.viamatica.caja.domain.exception.EntityNotFoundException;
 import com.viamatica.caja.domain.model.Attention;
+import com.viamatica.caja.domain.model.Client;
 import com.viamatica.caja.domain.model.Turn;
 import com.viamatica.caja.domain.model.UserAccount;
 import com.viamatica.caja.domain.model.enums.AttentionStatusEnum;
 import com.viamatica.caja.domain.model.enums.ResponseCode;
 import com.viamatica.caja.domain.model.enums.RoleEnum;
+import com.viamatica.caja.domain.repository.CashRepository;
+import com.viamatica.caja.domain.repository.ClientRepository;
 import com.viamatica.caja.domain.repository.TurnRepository;
 
 @Service
 public class TurnService {
 
 	private final TurnRepository turns;
+	private final CashRepository cashes;
+	private final ClientRepository clients;
 	private final CurrentUser currentUser;
+	private final OperationGuard guard;
 
-	public TurnService(TurnRepository turns, CurrentUser currentUser) {
+	public TurnService(TurnRepository turns, CashRepository cashes, ClientRepository clients, CurrentUser currentUser,
+			OperationGuard guard) {
 		this.turns = turns;
+		this.cashes = cashes;
+		this.clients = clients;
 		this.currentUser = currentUser;
+		this.guard = guard;
 	}
 
 	@Transactional
@@ -39,8 +52,7 @@ public class TurnService {
 		}
 		turns.findAttentionType(request.attentionTypeId())
 				.orElseThrow(() -> new DomainException(ResponseCode.NEG_015));
-		Turn turn = turns.generate(request.attentionTypeId());
-		return new TurnResponse(turn.id(), turn.code().value(), turn.attentionTypeId(), null, null);
+		return view(turns.generate(request.attentionTypeId()), null);
 	}
 
 	@Transactional
@@ -49,41 +61,70 @@ public class TurnService {
 		if (gestor.role() != RoleEnum.GESTOR) {
 			throw new DomainException(ResponseCode.AUT_004);
 		}
-		Turn current = turns.findById(turnId).orElseThrow(() -> new EntityNotFoundException("Turno", turnId));
-		Turn saved = turns.save(current.assign(request.cashId(), gestor.id()));
-		return new TurnResponse(saved.id(), saved.code().value(), saved.attentionTypeId(), null, null);
+		Turn current = requireTurn(turnId);
+		cashes.findById(request.cashId()).orElseThrow(() -> new EntityNotFoundException("Caja", request.cashId()));
+		Attention attention = turns.findAttentionByTurn(turnId).orElse(null);
+		if (attention != null && attention.status() != AttentionStatusEnum.SOL) {
+			throw new DomainException(ResponseCode.NEG_019, "El turno ya se está atendiendo y no se puede reasignar");
+		}
+		return view(turns.save(current.assign(request.cashId(), gestor.id())), attention);
 	}
 
 	@Transactional(readOnly = true)
 	public List<TurnResponse> findAll() {
-		return turns.findAll().stream().map(turn -> new TurnResponse(turn.id(), turn.code().value(),
-				turn.attentionTypeId(), null, null)).toList();
+		Map<Long, Attention> byTurn = turns.findAttentions().stream()
+				.collect(Collectors.toMap(Attention::turnId, Function.identity()));
+		return turns.findAll().stream().sorted(Comparator.comparing(Turn::id))
+				.map(turn -> view(turn, byTurn.get(turn.id()))).toList();
+	}
+
+	@Transactional(readOnly = true)
+	public TurnResponse findById(long turnId) {
+		return view(requireTurn(turnId), turns.findAttentionByTurn(turnId).orElse(null));
 	}
 
 	@Transactional(readOnly = true)
 	public List<TurnResponse> findByClient(long clientId) {
-		return turns.findAttentionsByClient(clientId).stream().map(this::toResponse).toList();
+		UserAccount actor = currentUser.require();
+		if (actor.role() == RoleEnum.CLIENTE) {
+			Client own = clients.findByUserId(actor.id())
+					.orElseThrow(() -> new EntityNotFoundException("Cliente", actor.id()));
+			if (!own.id().equals(clientId)) {
+				throw new DomainException(ResponseCode.AUT_004);
+			}
+		}
+		return turns.findAttentionsByClient(clientId).stream()
+				.map(attention -> view(requireTurn(attention.turnId()), attention)).toList();
+	}
+
+	@Transactional
+	public TurnResponse attend(long turnId, AttendTurnRequest request) {
+		Turn turn = requireTurn(turnId);
+		guard.requireCashierSessionOn(turn.cashId());
+		if (turns.findAttentionByTurn(turnId).isPresent()) {
+			throw new DomainException(ResponseCode.NEG_019);
+		}
+		Client client = guard.requireClientReady(request.clientId());
+		Attention saved = turns.saveAttention(Attention.start(turn.id(), client.id(), turn.attentionTypeId()));
+		return view(turn, saved);
 	}
 
 	@Transactional
 	public TurnResponse advance(long attentionId, AttentionStatusEnum status) {
 		Attention current = turns.findAttentionById(attentionId)
 				.orElseThrow(() -> new EntityNotFoundException("Atención", attentionId));
-		return toResponse(turns.saveAttention(current.advance(status)));
+		Turn turn = requireTurn(current.turnId());
+		guard.requireCashierSessionOn(turn.cashId());
+		return view(turn, turns.saveAttention(current.advance(status)));
 	}
 
-	public List<Turn> attendedSince(Instant from) {
-		return turns.findAll().stream().filter(turn -> !turn.occurredAt().isBefore(from)).toList();
+	private Turn requireTurn(long turnId) {
+		return turns.findById(turnId).orElseThrow(() -> new EntityNotFoundException("Turno", turnId));
 	}
 
-	public long countToday() {
-		Instant start = Instant.now().truncatedTo(ChronoUnit.DAYS);
-		return attendedSince(start).size();
-	}
-
-	private TurnResponse toResponse(Attention attention) {
-		Turn turn = turns.findById(attention.turnId()).orElseThrow(() -> new EntityNotFoundException("Turno", attention.turnId()));
-		return new TurnResponse(turn.id(), turn.code().value(), attention.attentionTypeId(), attention.status().code(),
-				attention.id());
+	private static TurnResponse view(Turn turn, Attention attention) {
+		return new TurnResponse(turn.id(), turn.code().value(), turn.attentionTypeId(),
+				attention == null ? null : attention.status().code(), attention == null ? null : attention.id(),
+				turn.cashId(), attention == null ? null : attention.clientId());
 	}
 }
