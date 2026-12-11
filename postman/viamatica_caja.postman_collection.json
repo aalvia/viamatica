@@ -1,0 +1,2843 @@
+{
+  "info": {
+    "name": "Viamatica Caja",
+    "description": "Colección Postman v2.1 de la API de caja.\nVariables: {{baseUrl}} = http://localhost:8080/api y {{token}} se llena al iniciar sesión.\nEjecuta primero la carpeta Sesión. Cada carpeta elige el token del rol que puede operar esa tabla.\nLas eliminaciones son lógicas. Los catálogos de semilla (userstatus, rol, statuscontract, attentiontype, attentionstatus, methodpayment, menu y rol_menu) no tienen un CRUD aparte: se consultan o cambian con la operación de negocio que los usa.\nUsuarios de semilla: admin123/Admin1234, gestor123/Gestor1234, cajero123/Cajero1234, cajero234/Cajero2345, cliente123/Cliente1234, gestor234/Gestor2345 (pendiente).",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{token}}",
+        "type": "string"
+      }
+    ]
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8080/api"
+    },
+    {
+      "key": "token",
+      "value": ""
+    },
+    {
+      "key": "tokenAdmin",
+      "value": ""
+    },
+    {
+      "key": "tokenGestor",
+      "value": ""
+    },
+    {
+      "key": "tokenCajero",
+      "value": ""
+    },
+    {
+      "key": "tokenCajero2",
+      "value": ""
+    },
+    {
+      "key": "tokenCliente",
+      "value": ""
+    },
+    {
+      "key": "resetToken",
+      "value": ""
+    },
+    {
+      "key": "userId",
+      "value": "1"
+    },
+    {
+      "key": "createdUserId",
+      "value": ""
+    },
+    {
+      "key": "clientId",
+      "value": ""
+    },
+    {
+      "key": "regUser",
+      "value": ""
+    },
+    {
+      "key": "regEmail",
+      "value": ""
+    },
+    {
+      "key": "regIdentification",
+      "value": ""
+    },
+    {
+      "key": "regPhone",
+      "value": ""
+    },
+    {
+      "key": "cashId",
+      "value": "2"
+    },
+    {
+      "key": "createdCashId",
+      "value": ""
+    },
+    {
+      "key": "serviceId",
+      "value": "1"
+    },
+    {
+      "key": "createdServiceId",
+      "value": ""
+    },
+    {
+      "key": "deviceId",
+      "value": ""
+    },
+    {
+      "key": "contractId",
+      "value": ""
+    },
+    {
+      "key": "renewedContractId",
+      "value": ""
+    },
+    {
+      "key": "paymentId",
+      "value": ""
+    },
+    {
+      "key": "turnId",
+      "value": ""
+    },
+    {
+      "key": "attentionId",
+      "value": ""
+    },
+    {
+      "key": "newUser",
+      "value": ""
+    },
+    {
+      "key": "newEmail",
+      "value": ""
+    },
+    {
+      "key": "newIdentification",
+      "value": ""
+    },
+    {
+      "key": "newPhone",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "00 Sesión",
+      "description": "Ejecuta estos login antes del resto. Cada uno deja su token y también actualiza {{token}}.",
+      "item": [
+        {
+          "name": "Login administrador",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/auth/login",
+            "description": "Valida usuario y contraseña y guarda el JWT.",
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"admin123\",\n  \"password\": \"Admin1234\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const body = pm.response.json();",
+                  "pm.test('Login', function () { pm.expect(pm.response.code).to.eql(200); pm.expect(body.code).to.eql('SUC_000'); pm.expect(body.data.token).to.be.a('string'); });",
+                  "pm.collectionVariables.set('token', body.data.token);",
+                  "pm.collectionVariables.set('tokenAdmin', body.data.token);",
+                  "try { pm.environment.set('token', body.data.token); pm.environment.set('tokenAdmin', body.data.token); } catch (e) {}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Login gestor",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/auth/login",
+            "description": "Valida usuario y contraseña y guarda el JWT.",
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"gestor123\",\n  \"password\": \"Gestor1234\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const body = pm.response.json();",
+                  "pm.test('Login', function () { pm.expect(pm.response.code).to.eql(200); pm.expect(body.code).to.eql('SUC_000'); pm.expect(body.data.token).to.be.a('string'); });",
+                  "pm.collectionVariables.set('token', body.data.token);",
+                  "pm.collectionVariables.set('tokenGestor', body.data.token);",
+                  "try { pm.environment.set('token', body.data.token); pm.environment.set('tokenGestor', body.data.token); } catch (e) {}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Login cajero",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/auth/login",
+            "description": "Valida usuario y contraseña y guarda el JWT.",
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"cajero123\",\n  \"password\": \"Cajero1234\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const body = pm.response.json();",
+                  "pm.test('Login', function () { pm.expect(pm.response.code).to.eql(200); pm.expect(body.code).to.eql('SUC_000'); pm.expect(body.data.token).to.be.a('string'); });",
+                  "pm.collectionVariables.set('token', body.data.token);",
+                  "pm.collectionVariables.set('tokenCajero', body.data.token);",
+                  "try { pm.environment.set('token', body.data.token); pm.environment.set('tokenCajero', body.data.token); } catch (e) {}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Login segundo cajero",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/auth/login",
+            "description": "Valida usuario y contraseña y guarda el JWT.",
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"cajero234\",\n  \"password\": \"Cajero2345\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const body = pm.response.json();",
+                  "pm.test('Login', function () { pm.expect(pm.response.code).to.eql(200); pm.expect(body.code).to.eql('SUC_000'); pm.expect(body.data.token).to.be.a('string'); });",
+                  "pm.collectionVariables.set('token', body.data.token);",
+                  "pm.collectionVariables.set('tokenCajero2', body.data.token);",
+                  "try { pm.environment.set('token', body.data.token); pm.environment.set('tokenCajero2', body.data.token); } catch (e) {}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Login cliente",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/auth/login",
+            "description": "Valida usuario y contraseña y guarda el JWT.",
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"cliente123\",\n  \"password\": \"Cliente1234\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const body = pm.response.json();",
+                  "pm.test('Login', function () { pm.expect(pm.response.code).to.eql(200); pm.expect(body.code).to.eql('SUC_000'); pm.expect(body.data.token).to.be.a('string'); });",
+                  "pm.collectionVariables.set('token', body.data.token);",
+                  "pm.collectionVariables.set('tokenCliente', body.data.token);",
+                  "try { pm.environment.set('token', body.data.token); pm.environment.set('tokenCliente', body.data.token); } catch (e) {}"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "01 Auth, recuperación y registro",
+      "description": "Peticiones públicas. El registro crea el cliente en PEN. El turno AC lo pasa a ACT.",
+      "item": [
+        {
+          "name": "Recuperar contraseña",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/auth/password-recovery",
+            "description": "Devuelve el token de restablecimiento porque no hay servidor de correo. Caduca en 15 minutos.",
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"gestor234\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const body = pm.response.json();",
+                  "pm.test('Respuesta de negocio', function () { pm.expect(body.code).to.be.oneOf(['SUC_000', 'SUC_001', 'SUC_002', 'SUC_003']); });",
+                  "const value = body.data && body.data.resetToken;",
+                  "if (value !== undefined && value !== null) {",
+                  "  pm.collectionVariables.set('resetToken', String(value));",
+                  "  try { pm.environment.set('resetToken', String(value)); } catch (e) {}",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Restablecer contraseña",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/auth/password-reset",
+            "description": "Usa {{resetToken}}. La contraseña de ejemplo es la misma de la semilla, así gestor234 sigue pudiendo entrar.",
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"resetToken\": \"{{resetToken}}\",\n  \"password\": \"Gestor2345\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const body = pm.response.json();",
+                  "pm.test('Respuesta de negocio', function () { pm.expect(body.code).to.be.oneOf(['SUC_000', 'SUC_001', 'SUC_002', 'SUC_003']); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Registro de cliente",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/auth/register",
+            "description": "Crea usuario CLIENTE y su fila en client. Queda pendiente hasta el turno de contratación.",
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"{{regUser}}\",\n  \"password\": \"Cliente9012\",\n  \"name\": \"Cliente\",\n  \"lastName\": \"Registro\",\n  \"identification\": \"{{regIdentification}}\",\n  \"email\": \"{{regEmail}}\",\n  \"phoneNumber\": \"{{regPhone}}\",\n  \"address\": \"Avenida Amazonas N34-451 y Avenida Nacion Unidas\",\n  \"referenceAddress\": \"Edificio Viamatica, planta baja, frente al parque\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const stamp = Date.now().toString();",
+                  "const suffix = stamp.slice(-6);",
+                  "pm.collectionVariables.set('regUser', 'cli' + suffix);",
+                  "pm.collectionVariables.set('regEmail', 'cli' + suffix + '@viamatica.test');",
+                  "pm.collectionVariables.set('regIdentification', '1710' + suffix);",
+                  "pm.collectionVariables.set('regPhone', '09' + stamp.slice(-8));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const body = pm.response.json();",
+                  "pm.test('Respuesta de negocio', function () { pm.expect(body.code).to.be.oneOf(['SUC_000', 'SUC_001', 'SUC_002', 'SUC_003']); });",
+                  "if (body.data) {",
+                  "  pm.collectionVariables.set('clientId', String(body.data.clientId));",
+                  "  pm.collectionVariables.set('registeredUserId', String(body.data.userId));",
+                  "  try { pm.environment.set('clientId', String(body.data.clientId)); } catch (e) {}",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Solicitar turno de contratación",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/auth/register/turn",
+            "description": "Debe ejecutarse después del registro. Genera el turno AC y aprueba al cliente. El equivalente autenticado es POST /auth/contract-turn, para un cliente que ya inició sesión y todavía no tiene atenciones.",
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"{{regUser}}\",\n  \"password\": \"Cliente9012\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const body = pm.response.json();",
+                  "pm.test('Respuesta de negocio', function () { pm.expect(body.code).to.be.oneOf(['SUC_000', 'SUC_001', 'SUC_002', 'SUC_003']); });",
+                  "const turn = body.data && body.data.turn;",
+                  "if (turn) {",
+                  "  pm.collectionVariables.set('turnId', String(turn.id));",
+                  "  pm.collectionVariables.set('attentionId', String(turn.attentionId));",
+                  "  try { pm.environment.set('turnId', String(turn.id)); pm.environment.set('attentionId', String(turn.attentionId)); } catch (e) {}",
+                  "}"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "02 menu y rol_menu",
+      "description": "GET /auth/menu resuelve menu y rol_menu según el rol del token.",
+      "item": [
+        {
+          "name": "Menú administrador",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/auth/menu",
+            "description": "Inicio, dashboard y usuarios."
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const token = pm.collectionVariables.get('tokenAdmin');",
+                  "if (token) { pm.collectionVariables.set('token', token); }",
+                  "try { if (token) { pm.environment.set('token', token); } } catch (e) {}"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const body = pm.response.json();",
+                  "pm.test('Respuesta de negocio', function () { pm.expect(body.code).to.be.oneOf(['SUC_000', 'SUC_001', 'SUC_002', 'SUC_003']); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Menú gestor",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/auth/menu",
+            "description": "Inicio y asignación de turnos."
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const token = pm.collectionVariables.get('tokenGestor');",
+                  "if (token) { pm.collectionVariables.set('token', token); }",
+                  "try { if (token) { pm.environment.set('token', token); } } catch (e) {}"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const body = pm.response.json();",
+                  "pm.test('Respuesta de negocio', function () { pm.expect(body.code).to.be.oneOf(['SUC_000', 'SUC_001', 'SUC_002', 'SUC_003']); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Menú cajero",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/auth/menu",
+            "description": "Inicio, procesos de caja y clientes."
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const token = pm.collectionVariables.get('tokenCajero');",
+                  "if (token) { pm.collectionVariables.set('token', token); }",
+                  "try { if (token) { pm.environment.set('token', token); } } catch (e) {}"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const body = pm.response.json();",
+                  "pm.test('Respuesta de negocio', function () { pm.expect(body.code).to.be.oneOf(['SUC_000', 'SUC_001', 'SUC_002', 'SUC_003']); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Menú cliente",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/auth/menu",
+            "description": "Solo inicio."
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const token = pm.collectionVariables.get('tokenCliente');",
+                  "if (token) { pm.collectionVariables.set('token', token); }",
+                  "try { if (token) { pm.environment.set('token', token); } } catch (e) {}"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const body = pm.response.json();",
+                  "pm.test('Respuesta de negocio', function () { pm.expect(body.code).to.be.oneOf(['SUC_000', 'SUC_001', 'SUC_002', 'SUC_003']); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Resumen de bienvenida",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/dashboard/summary",
+            "description": "Datos del usuario y turnos del día. Con token de gestor incluye pendientes; con cliente, sus atenciones."
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const token = pm.collectionVariables.get('tokenAdmin');",
+                  "if (token) { pm.collectionVariables.set('token', token); }",
+                  "try { if (token) { pm.environment.set('token', token); } } catch (e) {}"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const body = pm.response.json();",
+                  "pm.test('Respuesta de negocio', function () { pm.expect(body.code).to.be.oneOf(['SUC_000', 'SUC_001', 'SUC_002', 'SUC_003']); });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "03 user, rol y userstatus",
+      "description": "CRUD de user. El rol se asigna al crear. userstatus cambia con la actualización (ACT, PEN, BLO) y el borrado lógico (INA). No hay API para editar las tablas catálogo rol y userstatus.",
+      "item": [
+        {
+          "name": "Listar usuarios",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/users",
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const token = pm.collectionVariables.get('tokenAdmin');",
+                  "if (token) { pm.collectionVariables.set('token', token); }",
+                  "try { if (token) { pm.environment.set('token', token); } } catch (e) {}"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const body = pm.response.json();",
+                  "pm.test('Respuesta de negocio', function () { pm.expect(body.code).to.be.oneOf(['SUC_000', 'SUC_001', 'SUC_002', 'SUC_003']); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Buscar usuario por ID",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/users/{{userId}}",
+            "description": "Por defecto el administrador, id 1."
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const token = pm.collectionVariables.get('tokenAdmin');",
+                  "if (token) { pm.collectionVariables.set('token', token); }",
+                  "try { if (token) { pm.environment.set('token', token); } } catch (e) {}"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const body = pm.response.json();",
+                  "pm.test('Respuesta de negocio', function () { pm.expect(body.code).to.be.oneOf(['SUC_000', 'SUC_001', 'SUC_002', 'SUC_003']); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Listar pendientes de aprobación",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/users/pending",
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const token = pm.collectionVariables.get('tokenAdmin');",
+                  "if (token) { pm.collectionVariables.set('token', token); }",
+                  "try { if (token) { pm.environment.set('token', token); } } catch (e) {}"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const body = pm.response.json();",
+                  "pm.test('Respuesta de negocio', function () { pm.expect(body.code).to.be.oneOf(['SUC_000', 'SUC_001', 'SUC_002', 'SUC_003']); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Crear cajero",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/users",
+            "description": "El administrador lo deja aprobado. Un gestor lo dejaría en PEN.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"{{newUser}}\",\n  \"password\": \"Cajero9012\",\n  \"email\": \"{{newEmail}}\",\n  \"role\": \"CAJERO\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const token = pm.collectionVariables.get('tokenAdmin');",
+                  "if (token) { pm.collectionVariables.set('token', token); }",
+                  "try { if (token) { pm.environment.set('token', token); } } catch (e) {}"
+                ]
+              }
+            },
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const stamp = Date.now().toString();",
+                  "const suffix = stamp.slice(-6);",
+                  "pm.collectionVariables.set('newUser', 'caj' + suffix);",
+                  "pm.collectionVariables.set('newEmail', 'caj' + suffix + '@viamatica.test');"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const body = pm.response.json();",
+                  "pm.test('Respuesta de negocio', function () { pm.expect(body.code).to.be.oneOf(['SUC_000', 'SUC_001', 'SUC_002', 'SUC_003']); });",
+                  "const value = body.data && body.data.id;",
+                  "if (value !== undefined && value !== null) {",
+                  "  pm.collectionVariables.set('createdUserId', String(value));",
+                  "  try { pm.environment.set('createdUserId', String(value)); } catch (e) {}",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Buscar el usuario creado",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/users/{{createdUserId}}",
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const token = pm.collectionVariables.get('tokenAdmin');",
+                  "if (token) { pm.collectionVariables.set('token', token); }",
+                  "try { if (token) { pm.environment.set('token', token); } } catch (e) {}"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const body = pm.response.json();",
+                  "pm.test('Respuesta de negocio', function () { pm.expect(body.code).to.be.oneOf(['SUC_000', 'SUC_001', 'SUC_002', 'SUC_003']); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Actualizar correo y estado",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/users/{{createdUserId}}",
+            "description": "Actualiza email y userstatus. La contraseña se omite para no reemplazarla.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{newEmail}}\",\n  \"status\": \"ACT\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const token = pm.collectionVariables.get('tokenAdmin');",
+                  "if (token) { pm.collectionVariables.set('token', token); }",
+                  "try { if (token) { pm.environment.set('token', token); } } catch (e) {}"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const body = pm.response.json();",
+                  "pm.test('Respuesta de negocio', function () { pm.expect(body.code).to.be.oneOf(['SUC_000', 'SUC_001', 'SUC_002', 'SUC_003']); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Aprobar usuario pendiente",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/users/6/approve",
+            "description": "Aprueba a gestor234, creado por el gestor y todavía PEN en la semilla. Registra userapproval y dateapproval."
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const token = pm.collectionVariables.get('tokenAdmin');",
+                  "if (token) { pm.collectionVariables.set('token', token); }",
+                  "try { if (token) { pm.environment.set('token', token); } } catch (e) {}"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const body = pm.response.json();",
+                  "pm.test('Respuesta de negocio', function () { pm.expect(body.code).to.be.oneOf(['SUC_000', 'SUC_001', 'SUC_002', 'SUC_003']); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Eliminar usuario de forma lógica",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/users/{{createdUserId}}",
+            "description": "Pasa el usuario creado a INA. No borra la fila."
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const token = pm.collectionVariables.get('tokenAdmin');",
+                  "if (token) { pm.collectionVariables.set('token', token); }",
+                  "try { if (token) { pm.environment.set('token', token); } } catch (e) {}"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const body = pm.response.json();",
+                  "pm.test('Respuesta de negocio', function () { pm.expect(body.code).to.be.oneOf(['SUC_000', 'SUC_001', 'SUC_002', 'SUC_003']); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Carga masiva de usuarios",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/users/import",
+            "description": "Multipart, campo file. CSV o XLSX con columnas username,password,email,role. La primera fila es el encabezado. Muestra: postman/samples/usuarios.csv.",
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "file",
+                  "type": "file",
+                  "src": "samples/usuarios.csv",
+                  "description": "Multipart, campo file. CSV o XLSX con columnas username,password,email,role. La primera fila es el encabezado. Muestra: postman/samples/usuarios.csv."
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const token = pm.collectionVariables.get('tokenAdmin');",
+                  "if (token) { pm.collectionVariables.set('token', token); }",
+                  "try { if (token) { pm.environment.set('token', token); } } catch (e) {}"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const body = pm.response.json();",
+                  "pm.test('Respuesta de negocio', function () { pm.expect(body.code).to.be.oneOf(['SUC_000', 'SUC_001', 'SUC_002', 'SUC_003']); });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "04 client",
+      "description": "CRUD de client, solo CAJERO. La baja es lógica (INA). La búsqueda de negocio es por identificación.",
+      "item": [
+        {
+          "name": "Listar clientes",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/clients",
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const token = pm.collectionVariables.get('tokenCajero');",
+                  "if (token) { pm.collectionVariables.set('token', token); }",
+                  "try { if (token) { pm.environment.set('token', token); } } catch (e) {}"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const body = pm.response.json();",
+                  "pm.test('Respuesta de negocio', function () { pm.expect(body.code).to.be.oneOf(['SUC_000', 'SUC_001', 'SUC_002', 'SUC_003']); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Crear cliente",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/clients",
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Maria\",\n  \"lastName\": \"Caja\",\n  \"identification\": \"{{newIdentification}}\",\n  \"email\": \"{{newEmail}}\",\n  \"phoneNumber\": \"{{newPhone}}\",\n  \"address\": \"Avenida Republica del Salvador N36-84 y Nacion Unidas\",\n  \"referenceAddress\": \"Casa esquinera color crema, junto al parque lineal\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const token = pm.collectionVariables.get('tokenCajero');",
+                  "if (token) { pm.collectionVariables.set('token', token); }",
+                  "try { if (token) { pm.environment.set('token', token); } } catch (e) {}"
+                ]
+              }
+            },
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const stamp = Date.now().toString();",
+                  "const suffix = stamp.slice(-6);",
+                  "pm.collectionVariables.set('newIdentification', '1720' + suffix);",
+                  "pm.collectionVariables.set('newPhone', '09' + stamp.slice(-8));",
+                  "pm.collectionVariables.set('newEmail', 'cli' + suffix + '@viamatica.test');"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const body = pm.response.json();",
+                  "pm.test('Respuesta de negocio', function () { pm.expect(body.code).to.be.oneOf(['SUC_000', 'SUC_001', 'SUC_002', 'SUC_003']); });",
+                  "const value = body.data && body.data.id;",
+                  "if (value !== undefined && value !== null) {",
+                  "  pm.collectionVariables.set('clientId', String(value));",
+                  "  try { pm.environment.set('clientId', String(value)); } catch (e) {}",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Buscar cliente por ID",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/clients/{{clientId}}",
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const token = pm.collectionVariables.get('tokenCajero');",
+                  "if (token) { pm.collectionVariables.set('token', token); }",
+                  "try { if (token) { pm.environment.set('token', token); } } catch (e) {}"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const body = pm.response.json();",
+                  "pm.test('Respuesta de negocio', function () { pm.expect(body.code).to.be.oneOf(['SUC_000', 'SUC_001', 'SUC_002', 'SUC_003']); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Buscar cliente por identificación",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/clients/identification/{{newIdentification}}",
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const token = pm.collectionVariables.get('tokenCajero');",
+                  "if (token) { pm.collectionVariables.set('token', token); }",
+                  "try { if (token) { pm.environment.set('token', token); } } catch (e) {}"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const body = pm.response.json();",
+                  "pm.test('Respuesta de negocio', function () { pm.expect(body.code).to.be.oneOf(['SUC_000', 'SUC_001', 'SUC_002', 'SUC_003']); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Actualizar cliente",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/clients/{{clientId}}",
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Maria\",\n  \"lastName\": \"Caja Actualizada\",\n  \"identification\": \"{{newIdentification}}\",\n  \"email\": \"{{newEmail}}\",\n  \"phoneNumber\": \"{{newPhone}}\",\n  \"address\": \"Avenida Republica del Salvador N36-84 y Nacion Unidas\",\n  \"referenceAddress\": \"Casa esquinera color crema, frente a la farmacia\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const token = pm.collectionVariables.get('tokenCajero');",
+                  "if (token) { pm.collectionVariables.set('token', token); }",
+                  "try { if (token) { pm.environment.set('token', token); } } catch (e) {}"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const body = pm.response.json();",
+                  "pm.test('Respuesta de negocio', function () { pm.expect(body.code).to.be.oneOf(['SUC_000', 'SUC_001', 'SUC_002', 'SUC_003']); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Carga masiva de clientes",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/clients/import",
+            "description": "Campo file. Columnas name,lastname,identification,email,phonenumber,address,referenceaddress. Muestra: postman/samples/clientes.csv. También acepta .xlsx.",
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "file",
+                  "type": "file",
+                  "src": "samples/clientes.csv",
+                  "description": "Campo file. Columnas name,lastname,identification,email,phonenumber,address,referenceaddress. Muestra: postman/samples/clientes.csv. También acepta .xlsx."
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const token = pm.collectionVariables.get('tokenCajero');",
+                  "if (token) { pm.collectionVariables.set('token', token); }",
+                  "try { if (token) { pm.environment.set('token', token); } } catch (e) {}"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const body = pm.response.json();",
+                  "pm.test('Respuesta de negocio', function () { pm.expect(body.code).to.be.oneOf(['SUC_000', 'SUC_001', 'SUC_002', 'SUC_003']); });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "05 cash",
+      "description": "La caja se lista, se crea y se inactiva. No hay actualización de la descripción: el estado activo es su borrado lógico.",
+      "item": [
+        {
+          "name": "Listar cajas",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/cashes",
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const token = pm.collectionVariables.get('tokenAdmin');",
+                  "if (token) { pm.collectionVariables.set('token', token); }",
+                  "try { if (token) { pm.environment.set('token', token); } } catch (e) {}"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const body = pm.response.json();",
+                  "pm.test('Respuesta de negocio', function () { pm.expect(body.code).to.be.oneOf(['SUC_000', 'SUC_001', 'SUC_002', 'SUC_003']); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Crear caja",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/cashes",
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"description\": \"Caja temporal de prueba\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const token = pm.collectionVariables.get('tokenAdmin');",
+                  "if (token) { pm.collectionVariables.set('token', token); }",
+                  "try { if (token) { pm.environment.set('token', token); } } catch (e) {}"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const body = pm.response.json();",
+                  "pm.test('Respuesta de negocio', function () { pm.expect(body.code).to.be.oneOf(['SUC_000', 'SUC_001', 'SUC_002', 'SUC_003']); });",
+                  "const value = body.data && body.data.id;",
+                  "if (value !== undefined && value !== null) {",
+                  "  pm.collectionVariables.set('createdCashId', String(value));",
+                  "  try { pm.environment.set('createdCashId', String(value)); } catch (e) {}",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Eliminar caja de forma lógica",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/cashes/{{createdCashId}}",
+            "description": "Inactiva la caja recién creada. Las cajas 1 y 2 de la semilla siguen activas."
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const token = pm.collectionVariables.get('tokenAdmin');",
+                  "if (token) { pm.collectionVariables.set('token', token); }",
+                  "try { if (token) { pm.environment.set('token', token); } } catch (e) {}"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const body = pm.response.json();",
+                  "pm.test('Respuesta de negocio', function () { pm.expect(body.code).to.be.oneOf(['SUC_000', 'SUC_001', 'SUC_002', 'SUC_003']); });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "06 usercash y user_session",
+      "description": "usercash asigna como máximo 2 cajeros y bloquea la sesión activa. user_session nace en el login y se cuenta en el dashboard. No se borra la sesión con un endpoint propio.",
+      "item": [
+        {
+          "name": "Asignar cajero a caja libre",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/cashes/2/cashiers/3",
+            "description": "Cajero123 (id 3) a la caja 2, que en la semilla no tiene cajeros. Si ya está asignado, responde la asignación vigente."
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const token = pm.collectionVariables.get('tokenGestor');",
+                  "if (token) { pm.collectionVariables.set('token', token); }",
+                  "try { if (token) { pm.environment.set('token', token); } } catch (e) {}"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const body = pm.response.json();",
+                  "pm.test('Respuesta de negocio', function () { pm.expect(body.code).to.be.oneOf(['SUC_000', 'SUC_001', 'SUC_002', 'SUC_003']); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Quitar cajero de la caja",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/cashes/2/cashiers/3",
+            "description": "Borrado lógico de la asignación en la caja 2. La asignación de la caja 1 no se toca."
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const token = pm.collectionVariables.get('tokenGestor');",
+                  "if (token) { pm.collectionVariables.set('token', token); }",
+                  "try { if (token) { pm.environment.set('token', token); } } catch (e) {}"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const body = pm.response.json();",
+                  "pm.test('Respuesta de negocio', function () { pm.expect(body.code).to.be.oneOf(['SUC_000', 'SUC_001', 'SUC_002', 'SUC_003']); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Abrir sesión de caja",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/cashes/1/session",
+            "description": "cajero123 abre la caja 1. Hace falta para contratar, cobrar y cambiar contratos."
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const token = pm.collectionVariables.get('tokenCajero');",
+                  "if (token) { pm.collectionVariables.set('token', token); }",
+                  "try { if (token) { pm.environment.set('token', token); } } catch (e) {}"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const body = pm.response.json();",
+                  "pm.test('Respuesta de negocio', function () { pm.expect(body.code).to.be.oneOf(['SUC_000', 'SUC_001', 'SUC_002', 'SUC_003']); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Abrir la misma caja con el otro cajero",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/cashes/1/session",
+            "description": "Debe rechazarse con NEG_004 mientras cajero123 tenga la sesión abierta."
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const token = pm.collectionVariables.get('tokenCajero2');",
+                  "if (token) { pm.collectionVariables.set('token', token); }",
+                  "try { if (token) { pm.environment.set('token', token); } } catch (e) {}"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const body = pm.response.json();",
+                  "pm.test('Exclusion mutua', function () { pm.expect(body.code).to.eql('NEG_004'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Indicadores de sesión y usuarios",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/dashboard?from=2026-11-01T00:00:00Z&to=2026-12-31T23:59:59Z",
+            "description": "Sesiones activas, usuarios sin sesión, bloqueados, cajas, cajeros, gestores y turnos del rango."
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const token = pm.collectionVariables.get('tokenAdmin');",
+                  "if (token) { pm.collectionVariables.set('token', token); }",
+                  "try { if (token) { pm.environment.set('token', token); } } catch (e) {}"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const body = pm.response.json();",
+                  "pm.test('Respuesta de negocio', function () { pm.expect(body.code).to.be.oneOf(['SUC_000', 'SUC_001', 'SUC_002', 'SUC_003']); });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "07 service",
+      "description": "CRUD de service. El listado hace de búsqueda: no hay GET /services/{id}. La baja apaga active.",
+      "item": [
+        {
+          "name": "Listar servicios",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/services",
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const token = pm.collectionVariables.get('tokenAdmin');",
+                  "if (token) { pm.collectionVariables.set('token', token); }",
+                  "try { if (token) { pm.environment.set('token', token); } } catch (e) {}"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const body = pm.response.json();",
+                  "pm.test('Respuesta de negocio', function () { pm.expect(body.code).to.be.oneOf(['SUC_000', 'SUC_001', 'SUC_002', 'SUC_003']); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Crear servicio",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/services",
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Fibra Prueba 300\",\n  \"description\": \"Plan temporal para la colección de Postman.\",\n  \"speedMbps\": 300,\n  \"price\": 45\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const token = pm.collectionVariables.get('tokenAdmin');",
+                  "if (token) { pm.collectionVariables.set('token', token); }",
+                  "try { if (token) { pm.environment.set('token', token); } } catch (e) {}"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const body = pm.response.json();",
+                  "pm.test('Respuesta de negocio', function () { pm.expect(body.code).to.be.oneOf(['SUC_000', 'SUC_001', 'SUC_002', 'SUC_003']); });",
+                  "const value = body.data && body.data.id;",
+                  "if (value !== undefined && value !== null) {",
+                  "  pm.collectionVariables.set('createdServiceId', String(value));",
+                  "  try { pm.environment.set('createdServiceId', String(value)); } catch (e) {}",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Buscar el servicio en el listado",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/services",
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const token = pm.collectionVariables.get('tokenAdmin');",
+                  "if (token) { pm.collectionVariables.set('token', token); }",
+                  "try { if (token) { pm.environment.set('token', token); } } catch (e) {}"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const body = pm.response.json();",
+                  "pm.test('Respuesta de negocio', function () { pm.expect(body.code).to.be.oneOf(['SUC_000', 'SUC_001', 'SUC_002', 'SUC_003']); });",
+                  "pm.test('Incluye el servicio creado', function () { pm.expect(body.data.some((item) => String(item.id) === pm.collectionVariables.get('createdServiceId'))).to.eql(true); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Actualizar servicio",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/services/{{createdServiceId}}",
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Fibra Prueba 350\",\n  \"description\": \"Plan temporal actualizado para la colección de Postman.\",\n  \"speedMbps\": 350,\n  \"price\": 49.9\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const token = pm.collectionVariables.get('tokenAdmin');",
+                  "if (token) { pm.collectionVariables.set('token', token); }",
+                  "try { if (token) { pm.environment.set('token', token); } } catch (e) {}"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const body = pm.response.json();",
+                  "pm.test('Respuesta de negocio', function () { pm.expect(body.code).to.be.oneOf(['SUC_000', 'SUC_001', 'SUC_002', 'SUC_003']); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Eliminar servicio de forma lógica",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/services/{{createdServiceId}}",
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const token = pm.collectionVariables.get('tokenAdmin');",
+                  "if (token) { pm.collectionVariables.set('token', token); }",
+                  "try { if (token) { pm.environment.set('token', token); } } catch (e) {}"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const body = pm.response.json();",
+                  "pm.test('Respuesta de negocio', function () { pm.expect(body.code).to.be.oneOf(['SUC_000', 'SUC_001', 'SUC_002', 'SUC_003']); });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "08 device",
+      "description": "device se lista por servicio, se crea y se inactiva. No hay actualización ni GET por id.",
+      "item": [
+        {
+          "name": "Listar equipos del servicio",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/services/1/devices",
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const token = pm.collectionVariables.get('tokenAdmin');",
+                  "if (token) { pm.collectionVariables.set('token', token); }",
+                  "try { if (token) { pm.environment.set('token', token); } } catch (e) {}"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const body = pm.response.json();",
+                  "pm.test('Respuesta de negocio', function () { pm.expect(body.code).to.be.oneOf(['SUC_000', 'SUC_001', 'SUC_002', 'SUC_003']); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Crear equipo",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/services/1/devices",
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Router de prueba\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const token = pm.collectionVariables.get('tokenAdmin');",
+                  "if (token) { pm.collectionVariables.set('token', token); }",
+                  "try { if (token) { pm.environment.set('token', token); } } catch (e) {}"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const body = pm.response.json();",
+                  "pm.test('Respuesta de negocio', function () { pm.expect(body.code).to.be.oneOf(['SUC_000', 'SUC_001', 'SUC_002', 'SUC_003']); });",
+                  "const value = body.data && body.data.id;",
+                  "if (value !== undefined && value !== null) {",
+                  "  pm.collectionVariables.set('deviceId', String(value));",
+                  "  try { pm.environment.set('deviceId', String(value)); } catch (e) {}",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Eliminar equipo de forma lógica",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/devices/{{deviceId}}",
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const token = pm.collectionVariables.get('tokenAdmin');",
+                  "if (token) { pm.collectionVariables.set('token', token); }",
+                  "try { if (token) { pm.environment.set('token', token); } } catch (e) {}"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const body = pm.response.json();",
+                  "pm.test('Respuesta de negocio', function () { pm.expect(body.code).to.be.oneOf(['SUC_000', 'SUC_001', 'SUC_002', 'SUC_003']); });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "09 methodpayment",
+      "description": "Catálogo de semilla: Efectivo, Transferencia, Tarjeta y Débito. Solo se consulta. El cambio de forma de pago del contrato está en la carpeta contract.",
+      "item": [
+        {
+          "name": "Listar formas de pago",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/payment-methods",
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const token = pm.collectionVariables.get('tokenCajero');",
+                  "if (token) { pm.collectionVariables.set('token', token); }",
+                  "try { if (token) { pm.environment.set('token', token); } } catch (e) {}"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const body = pm.response.json();",
+                  "pm.test('Respuesta de negocio', function () { pm.expect(body.code).to.be.oneOf(['SUC_000', 'SUC_001', 'SUC_002', 'SUC_003']); });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "10 contract y statuscontract",
+      "description": "statuscontract no se edita como catálogo. El contrato nace VIG, el cambio de servicio lo pasa a SUS y crea otro REN con la misma fecha fin, y la cancelación lo pasa a CAN. Abre antes la sesión de caja y crea el cliente.",
+      "item": [
+        {
+          "name": "Listar contratos del cliente",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/contracts/client/{{clientId}}",
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const token = pm.collectionVariables.get('tokenCajero');",
+                  "if (token) { pm.collectionVariables.set('token', token); }",
+                  "try { if (token) { pm.environment.set('token', token); } } catch (e) {}"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const body = pm.response.json();",
+                  "pm.test('Respuesta de negocio', function () { pm.expect(body.code).to.be.oneOf(['SUC_000', 'SUC_001', 'SUC_002', 'SUC_003']); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Contratar servicio",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/contracts",
+            "description": "Requiere sesión de caja abierta y un cliente activo que no esté PEN.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"clientId\": {{clientId}},\n  \"serviceId\": 1,\n  \"paymentMethodId\": 1,\n  \"startAt\": \"2026-12-10T15:00:00Z\",\n  \"endAt\": \"2027-12-10T15:00:00Z\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const token = pm.collectionVariables.get('tokenCajero');",
+                  "if (token) { pm.collectionVariables.set('token', token); }",
+                  "try { if (token) { pm.environment.set('token', token); } } catch (e) {}"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const body = pm.response.json();",
+                  "pm.test('Respuesta de negocio', function () { pm.expect(body.code).to.be.oneOf(['SUC_000', 'SUC_001', 'SUC_002', 'SUC_003']); });",
+                  "const value = body.data && body.data.id;",
+                  "if (value !== undefined && value !== null) {",
+                  "  pm.collectionVariables.set('contractId', String(value));",
+                  "  try { pm.environment.set('contractId', String(value)); } catch (e) {}",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Cambiar forma de pago",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/contracts/{{contractId}}/payment-method",
+            "description": "Actualiza methodpayment del contrato vigente, sin crear otra fila.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"paymentMethodId\": 2\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const token = pm.collectionVariables.get('tokenCajero');",
+                  "if (token) { pm.collectionVariables.set('token', token); }",
+                  "try { if (token) { pm.environment.set('token', token); } } catch (e) {}"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const body = pm.response.json();",
+                  "pm.test('Respuesta de negocio', function () { pm.expect(body.code).to.be.oneOf(['SUC_000', 'SUC_001', 'SUC_002', 'SUC_003']); });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "11 payments",
+      "description": "Un pago se registra y se lista. No se actualiza ni se elimina: es un movimiento de caja.",
+      "item": [
+        {
+          "name": "Listar pagos del cliente",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/payments/client/{{clientId}}",
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const token = pm.collectionVariables.get('tokenCajero');",
+                  "if (token) { pm.collectionVariables.set('token', token); }",
+                  "try { if (token) { pm.environment.set('token', token); } } catch (e) {}"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const body = pm.response.json();",
+                  "pm.test('Respuesta de negocio', function () { pm.expect(body.code).to.be.oneOf(['SUC_000', 'SUC_001', 'SUC_002', 'SUC_003']); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Registrar pago",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/payments",
+            "description": "Ejecútalo con la sesión abierta y antes de cancelar el contrato. El contrato tiene que estar VIG o REN.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"clientId\": {{clientId}},\n  \"contractId\": {{contractId}},\n  \"amount\": 22.50\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const token = pm.collectionVariables.get('tokenCajero');",
+                  "if (token) { pm.collectionVariables.set('token', token); }",
+                  "try { if (token) { pm.environment.set('token', token); } } catch (e) {}"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const body = pm.response.json();",
+                  "pm.test('Respuesta de negocio', function () { pm.expect(body.code).to.be.oneOf(['SUC_000', 'SUC_001', 'SUC_002', 'SUC_003']); });",
+                  "const value = body.data && body.data.id;",
+                  "if (value !== undefined && value !== null) {",
+                  "  pm.collectionVariables.set('paymentId', String(value));",
+                  "  try { pm.environment.set('paymentId', String(value)); } catch (e) {}",
+                  "}"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "12 turn, attention, attentiontype y attentionstatus",
+      "description": "attentiontype es el catálogo AC, PS, CS, CP y CC (ids 1 a 5). El código lo genera fn_generar_codigo_turno. attentionstatus avanza SOL, CUR y FIN. El turno no se borra.",
+      "item": [
+        {
+          "name": "Listar turnos",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/turns",
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const token = pm.collectionVariables.get('tokenGestor');",
+                  "if (token) { pm.collectionVariables.set('token', token); }",
+                  "try { if (token) { pm.environment.set('token', token); } } catch (e) {}"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const body = pm.response.json();",
+                  "pm.test('Respuesta de negocio', function () { pm.expect(body.code).to.be.oneOf(['SUC_000', 'SUC_001', 'SUC_002', 'SUC_003']); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Generar turno",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/turns",
+            "description": "Tipo 2 = PS. El código queda con el formato AA0000.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"attentionTypeId\": 2\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const token = pm.collectionVariables.get('tokenGestor');",
+                  "if (token) { pm.collectionVariables.set('token', token); }",
+                  "try { if (token) { pm.environment.set('token', token); } } catch (e) {}"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const body = pm.response.json();",
+                  "pm.test('Respuesta de negocio', function () { pm.expect(body.code).to.be.oneOf(['SUC_000', 'SUC_001', 'SUC_002', 'SUC_003']); });",
+                  "const value = body.data && body.data.id;",
+                  "if (value !== undefined && value !== null) {",
+                  "  pm.collectionVariables.set('turnId', String(value));",
+                  "  try { pm.environment.set('turnId', String(value)); } catch (e) {}",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Asignar turno a la caja",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/turns/{{turnId}}/assign",
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"cashId\": 1\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const token = pm.collectionVariables.get('tokenGestor');",
+                  "if (token) { pm.collectionVariables.set('token', token); }",
+                  "try { if (token) { pm.environment.set('token', token); } } catch (e) {}"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const body = pm.response.json();",
+                  "pm.test('Respuesta de negocio', function () { pm.expect(body.code).to.be.oneOf(['SUC_000', 'SUC_001', 'SUC_002', 'SUC_003']); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Listar atenciones del cliente",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/turns/client/{{clientId}}",
+            "description": "Muestra el estado de attention. El turno de contratación del registro aparece aquí."
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const token = pm.collectionVariables.get('tokenCajero');",
+                  "if (token) { pm.collectionVariables.set('token', token); }",
+                  "try { if (token) { pm.environment.set('token', token); } } catch (e) {}"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const body = pm.response.json();",
+                  "pm.test('Respuesta de negocio', function () { pm.expect(body.code).to.be.oneOf(['SUC_000', 'SUC_001', 'SUC_002', 'SUC_003']); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Pasar atención a en curso",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/turns/attentions/{{attentionId}}/status/CUR",
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const token = pm.collectionVariables.get('tokenCajero');",
+                  "if (token) { pm.collectionVariables.set('token', token); }",
+                  "try { if (token) { pm.environment.set('token', token); } } catch (e) {}"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const body = pm.response.json();",
+                  "pm.test('Respuesta de negocio', function () { pm.expect(body.code).to.be.oneOf(['SUC_000', 'SUC_001', 'SUC_002', 'SUC_003']); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Finalizar atención",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/turns/attentions/{{attentionId}}/status/FIN",
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const token = pm.collectionVariables.get('tokenCajero');",
+                  "if (token) { pm.collectionVariables.set('token', token); }",
+                  "try { if (token) { pm.environment.set('token', token); } } catch (e) {}"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const body = pm.response.json();",
+                  "pm.test('Respuesta de negocio', function () { pm.expect(body.code).to.be.oneOf(['SUC_000', 'SUC_001', 'SUC_002', 'SUC_003']); });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "13 Cierre del flujo de caja",
+      "description": "Se ejecuta después del pago: sustituye el servicio, cancela la renovación, cierra la sesión y da de baja lógica al cliente de prueba.",
+      "item": [
+        {
+          "name": "Cambiar servicio",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/contracts/{{contractId}}/service",
+            "description": "El plan 2 es de 100 Mbps y el 1 es de 50. El original queda SUS y la respuesta es el contrato REN.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"newServiceId\": 2\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const token = pm.collectionVariables.get('tokenCajero');",
+                  "if (token) { pm.collectionVariables.set('token', token); }",
+                  "try { if (token) { pm.environment.set('token', token); } } catch (e) {}"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const body = pm.response.json();",
+                  "pm.test('Respuesta de negocio', function () { pm.expect(body.code).to.be.oneOf(['SUC_000', 'SUC_001', 'SUC_002', 'SUC_003']); });",
+                  "const value = body.data && body.data.id;",
+                  "if (value !== undefined && value !== null) {",
+                  "  pm.collectionVariables.set('renewedContractId', String(value));",
+                  "  try { pm.environment.set('renewedContractId', String(value)); } catch (e) {}",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Cancelar contrato",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/contracts/{{renewedContractId}}/cancel",
+            "description": "Pasa el contrato renovado a CAN y escribe la fecha fin."
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const token = pm.collectionVariables.get('tokenCajero');",
+                  "if (token) { pm.collectionVariables.set('token', token); }",
+                  "try { if (token) { pm.environment.set('token', token); } } catch (e) {}"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const body = pm.response.json();",
+                  "pm.test('Respuesta de negocio', function () { pm.expect(body.code).to.be.oneOf(['SUC_000', 'SUC_001', 'SUC_002', 'SUC_003']); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Cerrar sesión de caja",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/cashes/1/session",
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const token = pm.collectionVariables.get('tokenCajero');",
+                  "if (token) { pm.collectionVariables.set('token', token); }",
+                  "try { if (token) { pm.environment.set('token', token); } } catch (e) {}"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const body = pm.response.json();",
+                  "pm.test('Respuesta de negocio', function () { pm.expect(body.code).to.be.oneOf(['SUC_000', 'SUC_001', 'SUC_002', 'SUC_003']); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Eliminar cliente de forma lógica",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/clients/{{clientId}}",
+            "description": "Déjalo para el final del flujo de contratos: un cliente INA deja de aparecer en el listado."
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const token = pm.collectionVariables.get('tokenCajero');",
+                  "if (token) { pm.collectionVariables.set('token', token); }",
+                  "try { if (token) { pm.environment.set('token', token); } } catch (e) {}"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const body = pm.response.json();",
+                  "pm.test('Respuesta de negocio', function () { pm.expect(body.code).to.be.oneOf(['SUC_000', 'SUC_001', 'SUC_002', 'SUC_003']); });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
