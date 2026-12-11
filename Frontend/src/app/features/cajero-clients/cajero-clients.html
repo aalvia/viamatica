@@ -1,0 +1,26 @@
+<section>
+  <h1>Clientes</h1>
+  <form [formGroup]="searchForm" (ngSubmit)="search()">
+    <label>Identificación <input formControlName="identification" /></label>
+    <button type="submit">Buscar</button>
+  </form>
+  @if (found) {
+    <p>{{ found.name }} {{ found.lastName }} · {{ found.identification }}</p>
+  }
+  <h2>Nuevo cliente</h2>
+  <form [formGroup]="form" (ngSubmit)="create()">
+    <label>Nombres <input formControlName="name" /></label>
+    <label>Apellidos <input formControlName="lastName" /></label>
+    <label>Identificación <input formControlName="identification" /></label>
+    <label>Correo <input formControlName="email" /></label>
+    <label>Teléfono <input formControlName="phoneNumber" /></label>
+    <label>Dirección <input formControlName="address" /></label>
+    <label>Referencia <input formControlName="referenceAddress" /></label>
+    <button type="submit">Guardar</button>
+  </form>
+  <ul>
+    @for (client of clients; track client.id) {
+      <li>{{ client.identification }} · {{ client.name }} {{ client.lastName }}</li>
+    }
+  </ul>
+</section>
