@@ -1,0 +1,3 @@
+@if (notices.notice$ | async; as notice) {
+  <div class="notice" [class.error]="notice.type === 'error'" role="alert">{{ notice.message }}</div>
+}

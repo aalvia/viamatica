@@ -1,0 +1,16 @@
+.notice {
+  position: fixed;
+  left: 50%;
+  bottom: 1.2rem;
+  z-index: 21;
+  transform: translateX(-50%);
+  padding: 0.8rem 1rem;
+  border-radius: 8px;
+  background: #e7f6ef;
+  color: #0d3b2e;
+}
+
+.error {
+  background: #fde8e8;
+  color: #7f1d1d;
+}
