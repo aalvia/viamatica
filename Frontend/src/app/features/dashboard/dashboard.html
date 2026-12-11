@@ -1,17 +1,17 @@
 <section>
   <h1>Indicadores</h1>
-  <form (submit)="load(desde.value, hasta.value); $event.preventDefault()">
-    <label>Desde <input #desde type="datetime-local" /></label>
-    <label>Hasta <input #hasta type="datetime-local" /></label>
+  <form [formGroup]="form" (ngSubmit)="filter()">
+    <label>Desde <input type="datetime-local" formControlName="from" /></label>
+    <label>Hasta <input type="datetime-local" formControlName="to" /></label>
     <button type="submit">Filtrar</button>
   </form>
   <ul>
-    <li>Sesiones activas: {{ data?.activeSessions }}</li>
-    <li>Sesiones inactivas: {{ data?.inactiveSessions }}</li>
-    <li>Bloqueados: {{ data?.blockedUsers }}</li>
-    <li>Cajas: {{ data?.cashes }}</li>
-    <li>Cajeros: {{ data?.cashiers }}</li>
-    <li>Gestores: {{ data?.gestores }}</li>
-    <li>Turnos del rango: {{ data?.turnsInRange }}</li>
+    <li>Sesiones activas: {{ data?.activeSessions ?? 0 }}</li>
+    <li>Sesiones inactivas: {{ data?.inactiveSessions ?? 0 }}</li>
+    <li>Usuarios bloqueados: {{ data?.blockedUsers ?? 0 }}</li>
+    <li>Cajas: {{ data?.cashes ?? 0 }}</li>
+    <li>Cajeros: {{ data?.cashiers ?? 0 }}</li>
+    <li>Gestores: {{ data?.gestores ?? 0 }}</li>
+    <li>Turnos del rango: {{ data?.turnsInRange ?? 0 }}</li>
   </ul>
 </section>
