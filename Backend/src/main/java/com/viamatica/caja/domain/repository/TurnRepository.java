@@ -23,5 +23,7 @@ public interface TurnRepository {
 
 	Attention saveAttention(Attention attention);
 
+	java.util.Optional<Attention> findAttentionById(long id);
+
 	List<Attention> findAttentionsByClient(long clientId);
 }
