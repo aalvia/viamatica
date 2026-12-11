@@ -1,6 +1,9 @@
 package com.viamatica.caja.presentation.auth;
 
+import java.util.List;
+
 import org.springframework.http.HttpStatus;
+import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -10,6 +13,7 @@ import org.springframework.web.bind.annotation.RestController;
 import com.viamatica.caja.application.dto.ClientRegistrationRequest;
 import com.viamatica.caja.application.dto.ContractTurnRequest;
 import com.viamatica.caja.application.dto.LoginRequest;
+import com.viamatica.caja.application.dto.MenuOptionResponse;
 import com.viamatica.caja.application.dto.LoginResponse;
 import com.viamatica.caja.application.dto.PasswordRecoveryRequest;
 import com.viamatica.caja.application.dto.PasswordRecoveryResponse;
@@ -17,6 +21,7 @@ import com.viamatica.caja.application.dto.PasswordResetRequest;
 import com.viamatica.caja.application.dto.RegistrationResponse;
 import com.viamatica.caja.application.dto.RegistrationTurnResponse;
 import com.viamatica.caja.application.service.AuthService;
+import com.viamatica.caja.application.service.CurrentUser;
 import com.viamatica.caja.domain.model.enums.ResponseCode;
 import com.viamatica.caja.presentation.response.ApiResponse;
 
@@ -29,9 +34,16 @@ import jakarta.validation.Valid;
 public class AuthController {
 
 	private final AuthService authService;
+	private final CurrentUser currentUser;
 
-	public AuthController(AuthService authService) {
+	public AuthController(AuthService authService, CurrentUser currentUser) {
 		this.authService = authService;
+		this.currentUser = currentUser;
+	}
+
+	@GetMapping("/menu")
+	ApiResponse<List<MenuOptionResponse>> menu() {
+		return ApiResponse.of(ResponseCode.SUC_000, authService.menu(currentUser.require()));
 	}
 
 	@PostMapping("/login")

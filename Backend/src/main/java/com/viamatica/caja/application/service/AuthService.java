@@ -1,6 +1,7 @@
 package com.viamatica.caja.application.service;
 
 import java.time.Instant;
+import java.util.List;
 
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -8,6 +9,7 @@ import org.springframework.transaction.annotation.Transactional;
 import com.viamatica.caja.application.dto.ClientRegistrationRequest;
 import com.viamatica.caja.application.dto.ContractTurnRequest;
 import com.viamatica.caja.application.dto.LoginRequest;
+import com.viamatica.caja.application.dto.MenuOptionResponse;
 import com.viamatica.caja.application.dto.LoginResponse;
 import com.viamatica.caja.application.dto.PasswordRecoveryRequest;
 import com.viamatica.caja.application.dto.PasswordRecoveryResponse;
@@ -36,6 +38,7 @@ import com.viamatica.caja.domain.model.vo.PhoneNumber;
 import com.viamatica.caja.domain.model.vo.PlainPassword;
 import com.viamatica.caja.domain.model.vo.Username;
 import com.viamatica.caja.domain.repository.ClientRepository;
+import com.viamatica.caja.domain.repository.MenuRepository;
 import com.viamatica.caja.domain.repository.TurnRepository;
 import com.viamatica.caja.domain.repository.UserRepository;
 import com.viamatica.caja.domain.repository.UserSessionRepository;
@@ -49,17 +52,28 @@ public class AuthService {
 	private final ClientRepository clients;
 	private final TurnRepository turns;
 	private final UserSessionRepository sessions;
+	private final MenuRepository menus;
 	private final PasswordHasher passwordHasher;
 	private final JwtTokenService tokens;
 
 	public AuthService(UserRepository users, ClientRepository clients, TurnRepository turns,
-			UserSessionRepository sessions, PasswordHasher passwordHasher, JwtTokenService tokens) {
+			UserSessionRepository sessions, MenuRepository menus, PasswordHasher passwordHasher,
+			JwtTokenService tokens) {
 		this.users = users;
 		this.clients = clients;
 		this.turns = turns;
 		this.sessions = sessions;
+		this.menus = menus;
 		this.passwordHasher = passwordHasher;
 		this.tokens = tokens;
+	}
+
+	@Transactional(readOnly = true)
+	public List<MenuOptionResponse> menu(UserAccount user) {
+		return menus.findByRole(user.role()).stream()
+				.map(option -> new MenuOptionResponse(option.id(), option.label(), option.route(), option.icon(),
+						option.displayOrder()))
+				.toList();
 	}
 
 	@Transactional
