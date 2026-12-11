@@ -1,19 +1,56 @@
 <section>
   <h1>Bienvenido, {{ summary?.user?.username }}</h1>
-  <p>Turnos de hoy: {{ summary?.turnsToday ?? 0 }}</p>
-  @if (summary?.pendingUsers?.length) {
-    <h2>Pendientes de aprobación</h2>
-    <ul>
-      @for (user of summary?.pendingUsers; track user.id) {
-        <li>{{ user.username }} · {{ user.role }}</li>
-      }
-    </ul>
+  <p>{{ summary?.user?.email }} · {{ summary?.user?.role }} · {{ summary?.user?.status }}</p>
+  @if (role !== 'CLIENTE') {
+    <p>{{ turnsLabel() }}: {{ summary?.turnsToday ?? 0 }}</p>
   }
-  @if (summary?.requested?.length) {
-    <h2>Turnos solicitados</h2>
+  @if (role === 'GESTOR') {
+    <h2>Usuarios pendientes de aprobación</h2>
+    <table>
+      <thead>
+        <tr><th>Usuario</th><th>Correo</th><th>Rol</th><th>Estado</th></tr>
+      </thead>
+      <tbody>
+        @for (user of summary?.pendingUsers; track user.id) {
+          <tr>
+            <td>{{ user.username }}</td>
+            <td>{{ user.email }}</td>
+            <td>{{ user.role }}</td>
+            <td>{{ user.status }}</td>
+          </tr>
+        } @empty {
+          <tr><td colspan="4">No hay usuarios pendientes</td></tr>
+        }
+      </tbody>
+    </table>
+  }
+  @if (role === 'CLIENTE') {
+    @if (summary?.needsContractTurn) {
+      <p>Aún no tienes un servicio contratado. Solicita el turno inicial de contratación.</p>
+      <button type="button" (click)="requestTurn()">Solicitar turno de contratación</button>
+    }
+    <h2>Solicitados</h2>
     <ul>
       @for (turn of summary?.requested; track turn.id) {
         <li>{{ turn.description }}</li>
+      } @empty {
+        <li>Ninguno</li>
+      }
+    </ul>
+    <h2>En curso</h2>
+    <ul>
+      @for (turn of summary?.inProgress; track turn.id) {
+        <li>{{ turn.description }}</li>
+      } @empty {
+        <li>Ninguno</li>
+      }
+    </ul>
+    <h2>Finalizados</h2>
+    <ul>
+      @for (turn of summary?.finished; track turn.id) {
+        <li>{{ turn.description }}</li>
+      } @empty {
+        <li>Ninguno</li>
       }
     </ul>
   }
