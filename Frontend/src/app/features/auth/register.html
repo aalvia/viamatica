@@ -1,0 +1,17 @@
+<section class="card">
+  <h1>Registro de cliente</h1>
+  <form [formGroup]="form" (ngSubmit)="submit()">
+    <label>Usuario <input formControlName="username" /></label>
+    <label>Contraseña <input type="password" formControlName="password" /></label>
+    <label>Nombres <input formControlName="name" /></label>
+    <label>Apellidos <input formControlName="lastName" /></label>
+    <label>Identificación <input formControlName="identification" /></label>
+    <label>Correo <input formControlName="email" /></label>
+    <label>Teléfono <input formControlName="phoneNumber" /></label>
+    <label>Dirección <input formControlName="address" /></label>
+    <label>Referencia <input formControlName="referenceAddress" /></label>
+    <button type="submit">Registrarme</button>
+    <button type="button" (click)="requestTurn()">Solicitar turno de contratación</button>
+  </form>
+  <a routerLink="/auth/login">Volver al ingreso</a>
+</section>

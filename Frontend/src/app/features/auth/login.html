@@ -1,0 +1,10 @@
+<section class="card">
+  <h1>Ingreso</h1>
+  <form [formGroup]="form" (ngSubmit)="submit()">
+    <label>Usuario <input formControlName="username" /></label>
+    <label>Contraseña <input type="password" formControlName="password" /></label>
+    <button type="submit">Entrar</button>
+  </form>
+  <a routerLink="/auth/recuperar">Recuperar contraseña</a>
+  <a routerLink="/auth/registro">Registrarme como cliente</a>
+</section>
