@@ -62,9 +62,8 @@ export class CajeroClients implements OnInit {
     }
     this.api.findClient(this.searchForm.getRawValue().identification).subscribe({
       next: (client) => {
-        this.found = client;
-        this.view.markForCheck();
-        this.notices.success('Cliente encontrado');
+        this.edit(client);
+        this.notices.success('Cliente encontrado. Ya puedes actualizarlo');
       },
       error: () => this.notices.error('Cliente no encontrado'),
     });
@@ -104,6 +103,16 @@ export class CajeroClients implements OnInit {
         this.reload();
       },
       error: (error) => this.notices.error(error?.error?.message ?? 'No se pudo desactivar'),
+    });
+  }
+
+  activate(id: number): void {
+    this.api.activateClient(id).subscribe({
+      next: () => {
+        this.notices.success('Cliente activado');
+        this.reload();
+      },
+      error: (error) => this.notices.error(error?.error?.message ?? 'No se pudo activar'),
     });
   }
 

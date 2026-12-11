@@ -43,3 +43,13 @@ La base PostgreSQL queda en `localhost:5432` (base `viamatica`, usuario `viamati
 | cajero234 | Cajero2345 | Cajero |
 | cliente123 | Cliente1234 | Cliente |
 | gestor234 | Gestor2345 | Gestor pendiente de aprobación |
+
+
+
+Así se usa, en orden:
+
+Cliente se registra solo → pide el turno AC (contratación).
+Gestor (gestor123) ve el turno sin caja y lo asigna a Caja Matriz Centro.
+Cajero (cajero123) abre sesión en esa caja (no en Agencia Norte).
+En Buscar cliente pone la cédula → salen ficha completa, turno y botón Atender.
+Atiende, contrata (ya salen las formas de pago), cobra, cambia servicio, cambia pago o cancela.

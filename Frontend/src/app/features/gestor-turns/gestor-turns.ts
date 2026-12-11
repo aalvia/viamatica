@@ -63,6 +63,18 @@ export class GestorTurns implements OnInit {
     });
   }
 
+  cashName(cashId: number | null): string {
+    if (cashId == null) {
+      return 'Sin caja';
+    }
+    return this.cashes.find((cash) => cash.id === cashId)?.description ?? `Caja ${cashId}`;
+  }
+
+  assignFromList(turn: TurnItem): void {
+    this.assignTurn.patchValue({ turnId: turn.id });
+    this.notices.success(`Turno ${turn.description} listo para asignar. Elige la caja y pulsa Asignar turno`);
+  }
+
   saveCashier(): void {
     if (this.assignCashier.invalid) {
       this.assignCashier.markAllAsTouched();

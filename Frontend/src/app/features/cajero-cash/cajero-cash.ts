@@ -122,6 +122,10 @@ export class CajeroCash implements OnInit {
   }
 
   get currentContracts(): ContractItem[] {
+    return this.contracts.filter((contract) => contract.status === 'VIG' || contract.status === 'REN');
+  }
+
+  get vigenteContracts(): ContractItem[] {
     return this.contracts.filter((contract) => contract.status === 'VIG');
   }
 

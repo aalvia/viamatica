@@ -13,13 +13,19 @@
       <button type="submit">Buscar</button>
     </form>
     @if (found) {
-      <div class="summary">
-        <div>
-          <strong>{{ found.name }} {{ found.lastName }}</strong>
-          <p>{{ found.identification }}</p>
-        </div>
-        <span class="badge" [attr.data-status]="found.status">{{ found.status }}</span>
+      <div class="facts">
+        <div><span>Nombres</span><strong>{{ found.name }}</strong></div>
+        <div><span>Apellidos</span><strong>{{ found.lastName }}</strong></div>
+        <div><span>Identificación</span><strong>{{ found.identification }}</strong></div>
+        <div><span>Correo</span><strong>{{ found.email }}</strong></div>
+        <div><span>Teléfono</span><strong>{{ found.phoneNumber }}</strong></div>
+        <div><span>Estado</span><strong>{{ found.status }}</strong></div>
+        <div class="span-2"><span>Dirección</span><strong>{{ found.address }}</strong></div>
+        <div class="span-2"><span>Referencia</span><strong>{{ found.referenceAddress }}</strong></div>
       </div>
+      @if (found.status === 'INA') {
+        <button type="button" (click)="activate(found.id)">Activar</button>
+      }
     }
   </article>
 

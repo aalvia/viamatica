@@ -49,6 +49,31 @@
     </article>
   </div>
   <article class="card">
+    <h2>Turnos</h2>
+    <p class="muted">Los turnos sin caja son los que debes asignar. El cajero los atiende después de abrir sesión.</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Código</th><th>Estado</th><th>Caja</th><th></th></tr></thead>
+        <tbody>
+          @for (turn of turns; track turn.id) {
+            <tr>
+              <td>{{ turn.description }}</td>
+              <td>{{ turn.status || 'sin atención' }}</td>
+              <td>{{ cashName(turn.cashId) }}</td>
+              <td>
+                @if (turn.cashId == null) {
+                  <button class="secondary" type="button" (click)="assignFromList(turn)">Elegir</button>
+                }
+              </td>
+            </tr>
+          } @empty {
+            <tr><td colspan="4">No hay turnos.</td></tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </article>
+  <article class="card">
     <h2>Asignar turno a una caja</h2>
     <form class="grid" [formGroup]="assignTurn" (ngSubmit)="linkTurn()">
       <div class="field">

@@ -116,7 +116,7 @@
             <tr>
               <td>{{ contract.id }}</td>
               <td><span class="badge" [attr.data-status]="contract.status">{{ contract.status }}</span></td>
-              <td>{{ contract.serviceId }}</td>
+              <td>{{ serviceName(contract.serviceId) }}</td>
               <td>{{ contract.endAt }}</td>
               <td><button class="danger" type="button" (click)="cancel(contract)">Cancelar</button></td>
             </tr>
@@ -153,7 +153,7 @@
           <label>Contrato vigente
             <select formControlName="contractId">
               <option [ngValue]="null">Selecciona</option>
-              @for (contract of currentContracts; track contract.id) {
+              @for (contract of vigenteContracts; track contract.id) {
                 <option [ngValue]="contract.id">{{ contractLabel(contract) }}</option>
               }
             </select>
