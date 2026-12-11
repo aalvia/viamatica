@@ -2,11 +2,19 @@
   <h1>Recuperar contraseña</h1>
   <form [formGroup]="requestForm" (ngSubmit)="request()">
     <label>Usuario <input formControlName="username" /></label>
+    @if (error(requestForm, 'username'); as message) {
+      <p class="field-error">{{ message }}</p>
+    }
     <button type="submit">Solicitar token</button>
   </form>
-  <form [formGroup]="resetForm" (ngSubmit)="reset()">
-    <label>Nueva contraseña <input type="password" formControlName="password" /></label>
-    <button type="submit">Guardar contraseña</button>
-  </form>
+  @if (resetToken) {
+    <form [formGroup]="resetForm" (ngSubmit)="reset()">
+      <label>Nueva contraseña <input type="password" formControlName="password" /></label>
+      @if (error(resetForm, 'password'); as message) {
+        <p class="field-error">{{ message }}</p>
+      }
+      <button type="submit">Guardar contraseña</button>
+    </form>
+  }
   <a routerLink="/auth/login">Volver al ingreso</a>
 </section>

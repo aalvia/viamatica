@@ -1,6 +1,7 @@
 import { Component } from '@angular/core';
-import { FormBuilder, Validators } from '@angular/forms';
+import { FormBuilder, FormGroup } from '@angular/forms';
 import { AuthService } from '../../core/auth.service';
+import { fieldError, passwordValidators, usernameValidators } from '../../core/form-rules';
 import { NotificationService } from '../../shared/notification.service';
 
 @Component({
@@ -9,8 +10,8 @@ import { NotificationService } from '../../shared/notification.service';
   templateUrl: './recover.html',
 })
 export class Recover {
-  readonly requestForm;
-  readonly resetForm;
+  readonly requestForm: FormGroup;
+  readonly resetForm: FormGroup;
   resetToken = '';
 
   constructor(
@@ -19,30 +20,40 @@ export class Recover {
     private readonly notices: NotificationService,
   ) {
     this.requestForm = formBuilder.nonNullable.group({
-      username: ['', [Validators.required, Validators.pattern(/^(?=.*[A-Za-z])(?=.*\d)[A-Za-z0-9]{8,20}$/)]],
+      username: ['', usernameValidators],
     });
     this.resetForm = formBuilder.nonNullable.group({
-      password: ['', [Validators.required, Validators.pattern(/^(?=.*[A-Z])(?=.*\d).{8,30}$/)]],
+      password: ['', passwordValidators],
     });
+  }
+
+  error(form: FormGroup, name: string): string | null {
+    return fieldError(form, name);
   }
 
   request(): void {
     if (this.requestForm.invalid) {
       this.requestForm.markAllAsTouched();
+      this.notices.error('Revisa el usuario antes de continuar');
       return;
     }
     this.auth.recover(this.requestForm.getRawValue().username).subscribe({
       next: (token) => {
         this.resetToken = token;
-        this.notices.success('Se generó el token de recuperación');
+        this.notices.success('Token generado. Define la nueva contraseña');
       },
       error: (error) => this.notices.error(error?.error?.message ?? 'No se pudo recuperar la contraseña'),
     });
   }
 
   reset(): void {
-    if (this.resetForm.invalid || !this.resetToken) {
+    if (!this.resetToken) {
+      this.notices.error('Primero solicita el token de recuperación');
+      return;
+    }
+    if (this.resetForm.invalid) {
       this.resetForm.markAllAsTouched();
+      this.notices.error('La contraseña no cumple el formato');
       return;
     }
     this.auth.reset(this.resetToken, this.resetForm.getRawValue().password).subscribe({

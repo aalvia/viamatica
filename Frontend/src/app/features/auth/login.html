@@ -2,7 +2,13 @@
   <h1>Ingreso</h1>
   <form [formGroup]="form" (ngSubmit)="submit()">
     <label>Usuario <input formControlName="username" /></label>
+    @if (error('username'); as message) {
+      <p class="field-error">{{ message }}</p>
+    }
     <label>Contraseña <input type="password" formControlName="password" /></label>
+    @if (error('password'); as message) {
+      <p class="field-error">{{ message }}</p>
+    }
     <button type="submit">Entrar</button>
   </form>
   <a routerLink="/auth/recuperar">Recuperar contraseña</a>
