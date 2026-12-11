@@ -46,6 +46,11 @@ public class ClientRepositoryAdapter implements ClientRepository {
 	}
 
 	@Override
+	public Optional<Client> findByUserId(long userId) {
+		return clients.findByUser_Id(userId).map(this::toDomain);
+	}
+
+	@Override
 	public List<Client> findAll() {
 		return clients.findAll().stream().map(this::toDomain).toList();
 	}

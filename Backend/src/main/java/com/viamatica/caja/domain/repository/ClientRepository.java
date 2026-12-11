@@ -11,6 +11,8 @@ public interface ClientRepository {
 
 	Optional<Client> findByIdentification(String identification);
 
+	Optional<Client> findByUserId(long userId);
+
 	List<Client> findAll();
 
 	Client save(Client client);

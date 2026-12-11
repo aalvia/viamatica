@@ -14,4 +14,6 @@ public interface ClientJpaRepository extends JpaRepository<ClientJpa, Long> {
 	Optional<ClientJpa> findAnyById(@Param("id") Long id);
 
 	Optional<ClientJpa> findByIdentification(String identification);
+
+	Optional<ClientJpa> findByUser_Id(Long userId);
 }

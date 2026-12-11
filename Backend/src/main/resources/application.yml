@@ -22,6 +22,10 @@ server:
 app:
   cors:
     allowed-origins: ${APP_CORS_ALLOWED_ORIGINS:http://localhost:4200}
+  jwt:
+    secret: ${APP_JWT_SECRET:viamatica-caja-dev-secret-key-32b}
+    access-minutes: ${APP_JWT_ACCESS_MINUTES:120}
+    reset-minutes: ${APP_JWT_RESET_MINUTES:15}
 
 springdoc:
   swagger-ui:
