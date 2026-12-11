@@ -86,6 +86,7 @@ public class DashboardService {
 		List<TurnResponse> requested = List.of();
 		List<TurnResponse> inProgress = List.of();
 		List<TurnResponse> finished = List.of();
+		boolean needsContractTurn = false;
 		if (actor.role() == RoleEnum.CLIENTE) {
 			var client = clients.findByUserId(actor.id())
 					.orElseThrow(() -> new EntityNotFoundException("Cliente", actor.id()));
@@ -93,15 +94,18 @@ public class DashboardService {
 			requested = map(attentions, AttentionStatusEnum.SOL);
 			inProgress = map(attentions, AttentionStatusEnum.CUR);
 			finished = map(attentions, AttentionStatusEnum.FIN);
+			needsContractTurn = attentions.isEmpty();
 		}
-		return new HomeSummaryResponse(toUser(actor), turnsToday, pending, requested, inProgress, finished);
+		return new HomeSummaryResponse(toUser(actor), turnsToday, pending, requested, inProgress, finished,
+				needsContractTurn);
 	}
 
 	private List<TurnResponse> map(List<Attention> attentions, AttentionStatusEnum status) {
 		return attentions.stream().filter(attention -> attention.status() == status).map(attention -> {
 			Turn turn = turns.findById(attention.turnId())
 					.orElseThrow(() -> new EntityNotFoundException("Turno", attention.turnId()));
-			return new TurnResponse(turn.id(), turn.code().value(), attention.attentionTypeId(), status.code());
+			return new TurnResponse(turn.id(), turn.code().value(), attention.attentionTypeId(), status.code(),
+					attention.id());
 		}).toList();
 	}
 

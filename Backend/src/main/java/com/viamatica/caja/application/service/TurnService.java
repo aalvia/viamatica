@@ -40,7 +40,7 @@ public class TurnService {
 		turns.findAttentionType(request.attentionTypeId())
 				.orElseThrow(() -> new DomainException(ResponseCode.NEG_015));
 		Turn turn = turns.generate(request.attentionTypeId());
-		return new TurnResponse(turn.id(), turn.code().value(), turn.attentionTypeId(), null);
+		return new TurnResponse(turn.id(), turn.code().value(), turn.attentionTypeId(), null, null);
 	}
 
 	@Transactional
@@ -51,13 +51,13 @@ public class TurnService {
 		}
 		Turn current = turns.findById(turnId).orElseThrow(() -> new EntityNotFoundException("Turno", turnId));
 		Turn saved = turns.save(current.assign(request.cashId(), gestor.id()));
-		return new TurnResponse(saved.id(), saved.code().value(), saved.attentionTypeId(), null);
+		return new TurnResponse(saved.id(), saved.code().value(), saved.attentionTypeId(), null, null);
 	}
 
 	@Transactional(readOnly = true)
 	public List<TurnResponse> findAll() {
 		return turns.findAll().stream().map(turn -> new TurnResponse(turn.id(), turn.code().value(),
-				turn.attentionTypeId(), null)).toList();
+				turn.attentionTypeId(), null, null)).toList();
 	}
 
 	@Transactional(readOnly = true)
@@ -83,6 +83,7 @@ public class TurnService {
 
 	private TurnResponse toResponse(Attention attention) {
 		Turn turn = turns.findById(attention.turnId()).orElseThrow(() -> new EntityNotFoundException("Turno", attention.turnId()));
-		return new TurnResponse(turn.id(), turn.code().value(), attention.attentionTypeId(), attention.status().code());
+		return new TurnResponse(turn.id(), turn.code().value(), attention.attentionTypeId(), attention.status().code(),
+				attention.id());
 	}
 }

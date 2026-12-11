@@ -72,4 +72,9 @@ public class AuthController {
 	ApiResponse<RegistrationTurnResponse> requestTurn(@Valid @RequestBody ContractTurnRequest request) {
 		return ApiResponse.of(ResponseCode.SUC_001, authService.requestContractTurn(request));
 	}
+
+	@PostMapping("/contract-turn")
+	ApiResponse<RegistrationTurnResponse> ownContractTurn() {
+		return ApiResponse.of(ResponseCode.SUC_001, authService.requestOwnContractTurn(currentUser.require()));
+	}
 }

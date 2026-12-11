@@ -140,15 +140,35 @@ public class AuthService {
 		}
 		Client client = clients.findByUserId(user.id())
 				.orElseThrow(() -> new EntityNotFoundException("Cliente", user.id()));
+		return finishContractTurn(user, client);
+	}
+
+	@Transactional
+	public RegistrationTurnResponse requestOwnContractTurn(UserAccount user) {
+		if (user.role() != RoleEnum.CLIENTE) {
+			throw new DomainException(ResponseCode.NEG_012);
+		}
+		Client client = clients.findByUserId(user.id())
+				.orElseThrow(() -> new EntityNotFoundException("Cliente", user.id()));
+		if (!turns.findAttentionsByClient(client.id()).isEmpty()) {
+			throw new DomainException(ResponseCode.VAL_001, "El registro del cliente ya fue finalizado");
+		}
+		return finishContractTurn(user, client);
+	}
+
+	private RegistrationTurnResponse finishContractTurn(UserAccount user, Client client) {
 		AttentionType contractType = turns.findAttentionTypes().stream()
 				.filter(type -> "AC".equals(type.prefix()))
 				.findFirst()
 				.orElseThrow(() -> new DomainException(ResponseCode.NEG_015));
 		Turn turn = turns.generate(contractType.id());
-		turns.saveAttention(Attention.restore(null, turn.id(), client.id(), contractType.id(), AttentionStatusEnum.SOL));
-		UserAccount approved = users.save(user.approve(user.id(), Instant.now()));
+		Attention attention = turns.saveAttention(
+				Attention.restore(null, turn.id(), client.id(), contractType.id(), AttentionStatusEnum.SOL));
+		UserAccount approved = user.status() == UserStatusEnum.PEN ? users.save(user.approve(user.id(), Instant.now()))
+				: user;
 		return new RegistrationTurnResponse(approved.id(), approved.status().code(),
-				new TurnResponse(turn.id(), turn.code().value(), turn.attentionTypeId(), AttentionStatusEnum.SOL.code()));
+				new TurnResponse(turn.id(), turn.code().value(), turn.attentionTypeId(), AttentionStatusEnum.SOL.code(),
+						attention.id()));
 	}
 
 	private UserAccount authenticate(String username, String password, boolean requireActive) {
