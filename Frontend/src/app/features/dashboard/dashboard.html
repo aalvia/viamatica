@@ -1,0 +1,17 @@
+<section>
+  <h1>Indicadores</h1>
+  <form (submit)="load(desde.value, hasta.value); $event.preventDefault()">
+    <label>Desde <input #desde type="datetime-local" /></label>
+    <label>Hasta <input #hasta type="datetime-local" /></label>
+    <button type="submit">Filtrar</button>
+  </form>
+  <ul>
+    <li>Sesiones activas: {{ data?.activeSessions }}</li>
+    <li>Sesiones inactivas: {{ data?.inactiveSessions }}</li>
+    <li>Bloqueados: {{ data?.blockedUsers }}</li>
+    <li>Cajas: {{ data?.cashes }}</li>
+    <li>Cajeros: {{ data?.cashiers }}</li>
+    <li>Gestores: {{ data?.gestores }}</li>
+    <li>Turnos del rango: {{ data?.turnsInRange }}</li>
+  </ul>
+</section>
