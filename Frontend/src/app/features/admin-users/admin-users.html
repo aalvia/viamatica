@@ -1,9 +1,13 @@
 <section>
-  <h1>Usuarios</h1>
+  <h1>Gestores y cajeros</h1>
+  <h2>Nuevo usuario</h2>
   <form [formGroup]="form" (ngSubmit)="create()">
     <label>Usuario <input formControlName="username" /></label>
+    @if (error(form, 'username'); as message) { <p class="field-error">{{ message }}</p> }
     <label>Contraseña <input type="password" formControlName="password" /></label>
+    @if (error(form, 'password'); as message) { <p class="field-error">{{ message }}</p> }
     <label>Correo <input formControlName="email" /></label>
+    @if (error(form, 'email'); as message) { <p class="field-error">{{ message }}</p> }
     <label>Rol
       <select formControlName="role">
         <option value="GESTOR">Gestor</option>
@@ -12,14 +16,58 @@
     </label>
     <button type="submit">Crear</button>
   </form>
-  <ul>
-    @for (user of users; track user.id) {
-      <li>
-        {{ user.username }} · {{ user.role }} · {{ user.status }}
-        @if (user.status === 'PEN') {
-          <button type="button" (click)="approve(user.id)">Aprobar</button>
-        }
-      </li>
-    }
-  </ul>
+
+  <h2>Carga masiva</h2>
+  <p>Columnas: username, password, email, role. La primera fila es el encabezado.</p>
+  <input type="file" accept=".xlsx,.csv" (change)="import($event)" />
+  @if (importResult?.errors?.length) {
+    <ul>
+      @for (row of importResult?.errors; track row.row) {
+        <li>Fila {{ row.row }}: {{ row.message }}</li>
+      }
+    </ul>
+  }
+
+  <h2>Listado</h2>
+  <table>
+    <thead>
+      <tr><th>Usuario</th><th>Correo</th><th>Rol</th><th>Estado</th><th></th></tr>
+    </thead>
+    <tbody>
+      @for (user of users; track user.id) {
+        <tr>
+          <td>{{ user.username }}</td>
+          <td>{{ user.email }}</td>
+          <td>{{ user.role }}</td>
+          <td>{{ user.status }}</td>
+          <td>
+            <button type="button" (click)="select(user)">Editar</button>
+            @if (user.status === 'PEN') {
+              <button type="button" (click)="approve(user.id)">Aprobar</button>
+            }
+            <button type="button" (click)="deactivate(user.id)">Desactivar</button>
+          </td>
+        </tr>
+      }
+    </tbody>
+  </table>
+
+  @if (selected) {
+    <h2>Actualizar {{ selected.username }}</h2>
+    <form [formGroup]="editForm" (ngSubmit)="save()">
+      <label>Correo <input formControlName="email" /></label>
+      @if (error(editForm, 'email'); as message) { <p class="field-error">{{ message }}</p> }
+      <label>Nueva contraseña <input type="password" formControlName="password" /></label>
+      @if (error(editForm, 'password'); as message) { <p class="field-error">{{ message }}</p> }
+      <label>Estado
+        <select formControlName="status">
+          <option value="ACT">Activo</option>
+          <option value="PEN">Pendiente</option>
+          <option value="BLO">Bloqueado</option>
+          <option value="INA">Inactivo</option>
+        </select>
+      </label>
+      <button type="submit">Guardar</button>
+    </form>
+  }
 </section>
