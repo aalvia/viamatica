@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, signal } from '@angular/core';
 import { HomeSummary } from '../../core/models/api-response';
 import { AuthService } from '../../core/auth.service';
 import { CajaApiService } from '../../core/caja-api.service';
@@ -11,10 +11,10 @@ import { NotificationService } from '../../shared/notification.service';
   templateUrl: './home.html',
 })
 export class Home implements OnInit {
-  summary?: HomeSummary;
+  readonly summary = signal<HomeSummary | undefined>(undefined);
+  readonly loaded = signal(false);
+  readonly loadError = signal('');
   role = '';
-  loaded = false;
-  loadError = '';
 
   constructor(
     private readonly api: CajaApiService,
@@ -42,7 +42,8 @@ export class Home implements OnInit {
   }
 
   showContractTurn(): boolean {
-    return this.role === 'CLIENTE' && this.loaded && (!this.summary || this.summary.needsContractTurn);
+    const summary = this.summary();
+    return this.role === 'CLIENTE' && this.loaded() && (!summary || summary.needsContractTurn);
   }
 
   requestTurn(): void {
@@ -58,14 +59,15 @@ export class Home implements OnInit {
   private load(): void {
     this.api.summary().subscribe({
       next: (summary) => {
-        this.summary = summary;
-        this.loaded = true;
-        this.loadError = '';
+        this.summary.set(summary);
+        this.loaded.set(true);
+        this.loadError.set('');
       },
       error: (error) => {
-        this.loaded = true;
-        this.loadError = error?.error?.message ?? 'No se pudo cargar el inicio';
-        this.notices.error(this.loadError);
+        const message = error?.error?.message ?? 'No se pudo cargar el inicio';
+        this.loaded.set(true);
+        this.loadError.set(message);
+        this.notices.error(message);
       },
     });
   }

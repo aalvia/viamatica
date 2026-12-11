@@ -1,26 +1,33 @@
 <section class="card">
-  <h1>Registro de cliente</h1>
-  <form [formGroup]="form" (ngSubmit)="submit()">
-    <label>Usuario <input formControlName="username" /></label>
-    @if (error('username'); as message) { <p class="field-error">{{ message }}</p> }
-    <label>Contraseña <input type="password" formControlName="password" /></label>
-    @if (error('password'); as message) { <p class="field-error">{{ message }}</p> }
-    <label>Nombres <input formControlName="name" /></label>
-    @if (error('name'); as message) { <p class="field-error">{{ message }}</p> }
-    <label>Apellidos <input formControlName="lastName" /></label>
-    @if (error('lastName'); as message) { <p class="field-error">{{ message }}</p> }
-    <label>Identificación <input formControlName="identification" /></label>
-    @if (error('identification'); as message) { <p class="field-error">{{ message }}</p> }
-    <label>Correo <input formControlName="email" /></label>
-    @if (error('email'); as message) { <p class="field-error">{{ message }}</p> }
-    <label>Teléfono <input formControlName="phoneNumber" /></label>
-    @if (error('phoneNumber'); as message) { <p class="field-error">{{ message }}</p> }
-    <label>Dirección <input formControlName="address" /></label>
-    @if (error('address'); as message) { <p class="field-error">{{ message }}</p> }
-    <label>Referencia <input formControlName="referenceAddress" /></label>
-    @if (error('referenceAddress'); as message) { <p class="field-error">{{ message }}</p> }
-    <button type="submit">Registrarme</button>
-    <button type="button" (click)="requestTurn()">Solicitar turno de contratación</button>
-  </form>
-  <a routerLink="/auth/login">Volver al ingreso</a>
+  @if (created(); as account) {
+    <h1>Cuenta lista</h1>
+    <p>Se creó el usuario <strong>{{ account.username }}</strong> y el turno <strong>{{ account.turn }}</strong> quedó solicitado.</p>
+    <p>Entra con ese usuario. En el inicio verás el turno dentro de Solicitados.</p>
+    <a routerLink="/auth/login">Ir al ingreso</a>
+  } @else {
+    <h1>Registro de cliente</h1>
+    <p>Al registrarte se crea la cuenta y, en el mismo paso, el turno para contratar el servicio.</p>
+    <form [formGroup]="form" (ngSubmit)="submit()">
+      <label>Usuario <input formControlName="username" /></label>
+      @if (error('username'); as message) { <p class="field-error">{{ message }}</p> }
+      <label>Contraseña <input type="password" formControlName="password" /></label>
+      @if (error('password'); as message) { <p class="field-error">{{ message }}</p> }
+      <label>Nombres <input formControlName="name" /></label>
+      @if (error('name'); as message) { <p class="field-error">{{ message }}</p> }
+      <label>Apellidos <input formControlName="lastName" /></label>
+      @if (error('lastName'); as message) { <p class="field-error">{{ message }}</p> }
+      <label>Identificación <input formControlName="identification" /></label>
+      @if (error('identification'); as message) { <p class="field-error">{{ message }}</p> }
+      <label>Correo <input formControlName="email" /></label>
+      @if (error('email'); as message) { <p class="field-error">{{ message }}</p> }
+      <label>Teléfono <input formControlName="phoneNumber" /></label>
+      @if (error('phoneNumber'); as message) { <p class="field-error">{{ message }}</p> }
+      <label>Dirección <input formControlName="address" /></label>
+      @if (error('address'); as message) { <p class="field-error">{{ message }}</p> }
+      <label>Referencia <input formControlName="referenceAddress" /></label>
+      @if (error('referenceAddress'); as message) { <p class="field-error">{{ message }}</p> }
+      <button type="submit" [disabled]="saving()">{{ saving() ? 'Creando cuenta...' : 'Registrarme' }}</button>
+    </form>
+    <a routerLink="/auth/login">Volver al ingreso</a>
+  }
 </section>

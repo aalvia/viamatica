@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, signal } from '@angular/core';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { AuthService } from '../../core/auth.service';
 import { fieldError } from '../../core/form-rules';
@@ -11,6 +11,8 @@ import { NotificationService } from '../../shared/notification.service';
 })
 export class Register {
   readonly form: FormGroup;
+  readonly saving = signal(false);
+  readonly created = signal<{ username: string; turn: string } | null>(null);
 
   constructor(
     formBuilder: FormBuilder,
@@ -35,31 +37,35 @@ export class Register {
   }
 
   submit(): void {
+    if (this.saving() || this.created()) {
+      return;
+    }
     if (this.form.invalid) {
       this.form.markAllAsTouched();
       this.notices.error(this.pendingErrors());
       return;
     }
     const value = this.form.getRawValue();
+    this.saving.set(true);
     this.auth.register(value).subscribe({
-      next: () => this.notices.success('Registro creado. Ahora pulsa Solicitar turno de contratación para finalizarlo.'),
-      error: (error) => this.notices.error(error?.error?.message ?? 'No se pudo registrar'),
+      next: () => this.requestTurn(value.username, value.password),
+      error: (error) => {
+        this.saving.set(false);
+        this.notices.error(error?.error?.message ?? 'No se pudo registrar');
+      },
     });
   }
 
-  requestTurn(): void {
-    this.form.get('username')?.markAsTouched();
-    this.form.get('password')?.markAsTouched();
-    const username = this.error('username');
-    const password = this.error('password');
-    if (username || password) {
-      this.notices.error([username, password].filter((message) => !!message).join(' '));
-      return;
-    }
-    const value = this.form.getRawValue();
-    this.auth.requestContractTurn(value.username, value.password).subscribe({
-      next: () => this.notices.success('Turno de contratación solicitado. Ya puedes ingresar.'),
-      error: (error) => this.notices.error(error?.error?.message ?? 'No se pudo solicitar el turno. Regístrate primero.'),
+  private requestTurn(username: string, password: string): void {
+    this.auth.requestContractTurn(username, password).subscribe({
+      next: (result) => {
+        this.saving.set(false);
+        this.created.set({ username, turn: result.turn.description });
+      },
+      error: (error) => {
+        this.saving.set(false);
+        this.notices.error(error?.error?.message ?? 'La cuenta se creó, pero no se pudo solicitar el turno');
+      },
     });
   }
 

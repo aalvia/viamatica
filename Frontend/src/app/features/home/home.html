@@ -1,17 +1,17 @@
 <section>
-  <h1>Bienvenido, {{ summary?.user?.username }}</h1>
-  <p>{{ summary?.user?.email }} · {{ summary?.user?.role }} · {{ summary?.user?.status }}</p>
+  <h1>Bienvenido, {{ summary()?.user?.username }}</h1>
+  <p>{{ summary()?.user?.email }} · {{ summary()?.user?.role }} · {{ summary()?.user?.status }}</p>
   @if (role !== 'CLIENTE') {
-    <p>{{ turnsLabel() }}: {{ summary?.turnsToday ?? 0 }}</p>
+    <p>{{ turnsLabel() }}: {{ summary()?.turnsToday ?? 0 }}</p>
   }
   @if (role === 'GESTOR') {
-    <h2>Usuarios pendientes de aprobación</h2>
+    <h2>Usuarios que creaste y siguen pendientes de aprobación</h2>
     <table>
       <thead>
         <tr><th>Usuario</th><th>Correo</th><th>Rol</th><th>Estado</th></tr>
       </thead>
       <tbody>
-        @for (user of summary?.pendingUsers; track user.id) {
+        @for (user of summary()?.pendingUsers ?? []; track user.id) {
           <tr>
             <td>{{ user.username }}</td>
             <td>{{ user.email }}</td>
@@ -19,13 +19,13 @@
             <td>{{ user.status }}</td>
           </tr>
         } @empty {
-          <tr><td colspan="4">No hay usuarios pendientes</td></tr>
+          <tr><td colspan="4">No has creado usuarios pendientes. Esta lista no muestra tu propia cuenta.</td></tr>
         }
       </tbody>
     </table>
   }
-  @if (loadError) {
-    <p class="field-error">{{ loadError }}</p>
+  @if (loadError()) {
+    <p class="field-error">{{ loadError() }}</p>
   }
   @if (role === 'CLIENTE') {
     @if (showContractTurn()) {
@@ -34,24 +34,24 @@
     }
     <h2>Solicitados</h2>
     <ul>
-      @for (turn of summary?.requested; track turn.id) {
-        <li>{{ turn.description }}</li>
+      @for (turn of summary()?.requested ?? []; track turn.id) {
+        <li>{{ turn.description }} · {{ turn.status }}</li>
       } @empty {
         <li>Ninguno</li>
       }
     </ul>
     <h2>En curso</h2>
     <ul>
-      @for (turn of summary?.inProgress; track turn.id) {
-        <li>{{ turn.description }}</li>
+      @for (turn of summary()?.inProgress ?? []; track turn.id) {
+        <li>{{ turn.description }} · {{ turn.status }}</li>
       } @empty {
         <li>Ninguno</li>
       }
     </ul>
     <h2>Finalizados</h2>
     <ul>
-      @for (turn of summary?.finished; track turn.id) {
-        <li>{{ turn.description }}</li>
+      @for (turn of summary()?.finished ?? []; track turn.id) {
+        <li>{{ turn.description }} · {{ turn.status }}</li>
       } @empty {
         <li>Ninguno</li>
       }

@@ -38,8 +38,10 @@ export class AuthService {
     return this.api.post('/auth/register', body).pipe(map((response) => response.data));
   }
 
-  requestContractTurn(username: string, password: string): Observable<unknown> {
-    return this.api.post('/auth/register/turn', { username, password }).pipe(map((response) => response.data));
+  requestContractTurn(username: string, password: string): Observable<{ turn: { description: string } }> {
+    return this.api
+      .post<{ turn: { description: string } }>('/auth/register/turn', { username, password })
+      .pipe(map((response) => response.data));
   }
 
   requestOwnContractTurn(): Observable<unknown> {

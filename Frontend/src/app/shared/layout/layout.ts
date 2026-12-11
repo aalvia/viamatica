@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, signal } from '@angular/core';
 import { Router } from '@angular/router';
 import { AuthService } from '../../core/auth.service';
 import { MenuOption, Session } from '../../core/models/api-response';
@@ -12,8 +12,8 @@ import { NotificationService } from '../notification.service';
   styleUrl: './layout.scss',
 })
 export class Layout implements OnInit {
-  menu: MenuOption[] = [];
-  session: Session | null = null;
+  readonly menu = signal<MenuOption[]>([]);
+  readonly session = signal<Session | null>(null);
 
   constructor(
     private readonly auth: AuthService,
@@ -23,9 +23,9 @@ export class Layout implements OnInit {
   ) {}
 
   ngOnInit(): void {
-    this.session = this.sessions.current();
+    this.session.set(this.sessions.current());
     this.auth.menu().subscribe({
-      next: (menu) => (this.menu = menu),
+      next: (menu) => this.menu.set(menu),
       error: () => this.notices.error('No se pudo cargar el menú'),
     });
   }
