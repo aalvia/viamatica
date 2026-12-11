@@ -87,6 +87,7 @@ export interface TurnItem {
   description: string;
   attentionTypeId: number;
   status: string | null;
+  attentionId: number | null;
 }
 
 export interface DashboardItem {
@@ -106,4 +107,16 @@ export interface HomeSummary {
   requested: TurnItem[];
   inProgress: TurnItem[];
   finished: TurnItem[];
+  needsContractTurn: boolean;
+}
+
+export interface PaymentMethodItem {
+  id: number;
+  description: string;
+  active: boolean;
+}
+
+export interface BulkResult {
+  created: number;
+  errors: { row: number; message: string }[];
 }

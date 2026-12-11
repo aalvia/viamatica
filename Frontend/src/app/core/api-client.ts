@@ -27,4 +27,10 @@ export class ApiClient {
   delete<T>(path: string): Observable<ApiResponse<T>> {
     return this.http.delete<ApiResponse<T>>(`${environment.apiUrl}${path}`);
   }
+
+  upload<T>(path: string, file: File): Observable<ApiResponse<T>> {
+    const body = new FormData();
+    body.append('file', file);
+    return this.http.post<ApiResponse<T>>(`${environment.apiUrl}${path}`, body);
+  }
 }

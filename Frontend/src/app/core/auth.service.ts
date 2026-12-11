@@ -42,6 +42,10 @@ export class AuthService {
     return this.api.post('/auth/register/turn', { username, password }).pipe(map((response) => response.data));
   }
 
+  requestOwnContractTurn(): Observable<unknown> {
+    return this.api.post('/auth/contract-turn', {}).pipe(map((response) => response.data));
+  }
+
   menu(): Observable<MenuOption[]> {
     return this.api.get<MenuOption[]>('/auth/menu').pipe(map((response) => response.data));
   }

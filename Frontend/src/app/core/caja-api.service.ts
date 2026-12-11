@@ -2,12 +2,14 @@ import { Injectable } from '@angular/core';
 import { map, Observable } from 'rxjs';
 import { ApiClient } from './api-client';
 import {
+  BulkResult,
   CashItem,
   ClientItem,
   ContractItem,
   DashboardItem,
   HomeSummary,
   PaymentItem,
+  PaymentMethodItem,
   ServiceItem,
   TurnItem,
   UserItem,
@@ -33,6 +35,18 @@ export class CajaApiService {
     return this.api.patch<UserItem>(`/users/${id}/approve`, {}).pipe(map((response) => response.data));
   }
 
+  updateUser(id: number, body: unknown): Observable<UserItem> {
+    return this.api.put<UserItem>(`/users/${id}`, body).pipe(map((response) => response.data));
+  }
+
+  deactivateUser(id: number): Observable<void> {
+    return this.api.delete<void>(`/users/${id}`).pipe(map(() => undefined));
+  }
+
+  importUsers(file: File): Observable<BulkResult> {
+    return this.api.upload<BulkResult>('/users/import', file).pipe(map((response) => response.data));
+  }
+
   clients(): Observable<ClientItem[]> {
     return this.api.get<ClientItem[]>('/clients').pipe(map((response) => response.data));
   }
@@ -45,6 +59,18 @@ export class CajaApiService {
 
   createClient(body: unknown): Observable<ClientItem> {
     return this.api.post<ClientItem>('/clients', body).pipe(map((response) => response.data));
+  }
+
+  updateClient(id: number, body: unknown): Observable<ClientItem> {
+    return this.api.put<ClientItem>(`/clients/${id}`, body).pipe(map((response) => response.data));
+  }
+
+  deactivateClient(id: number): Observable<void> {
+    return this.api.delete<void>(`/clients/${id}`).pipe(map(() => undefined));
+  }
+
+  importClients(file: File): Observable<BulkResult> {
+    return this.api.upload<BulkResult>('/clients/import', file).pipe(map((response) => response.data));
   }
 
   cashes(): Observable<CashItem[]> {
@@ -75,6 +101,26 @@ export class CajaApiService {
     return this.api.post<ContractItem>('/contracts', body).pipe(map((response) => response.data));
   }
 
+  changeService(contractId: number, newServiceId: number): Observable<ContractItem> {
+    return this.api
+      .post<ContractItem>(`/contracts/${contractId}/service`, { newServiceId })
+      .pipe(map((response) => response.data));
+  }
+
+  changePaymentMethod(contractId: number, paymentMethodId: number): Observable<ContractItem> {
+    return this.api
+      .post<ContractItem>(`/contracts/${contractId}/payment-method`, { paymentMethodId })
+      .pipe(map((response) => response.data));
+  }
+
+  cancelContract(contractId: number): Observable<ContractItem> {
+    return this.api.post<ContractItem>(`/contracts/${contractId}/cancel`, {}).pipe(map((response) => response.data));
+  }
+
+  paymentMethods(): Observable<PaymentMethodItem[]> {
+    return this.api.get<PaymentMethodItem[]>('/payment-methods').pipe(map((response) => response.data));
+  }
+
   payments(clientId: number): Observable<PaymentItem[]> {
     return this.api.get<PaymentItem[]>(`/payments/client/${clientId}`).pipe(map((response) => response.data));
   }
@@ -93,6 +139,12 @@ export class CajaApiService {
 
   assignTurn(turnId: number, cashId: number): Observable<TurnItem> {
     return this.api.patch<TurnItem>(`/turns/${turnId}/assign`, { cashId }).pipe(map((response) => response.data));
+  }
+
+  advanceAttention(attentionId: number, status: string): Observable<TurnItem> {
+    return this.api
+      .patch<TurnItem>(`/turns/attentions/${attentionId}/status/${status}`, {})
+      .pipe(map((response) => response.data));
   }
 
   dashboard(from?: string, to?: string): Observable<DashboardItem> {
