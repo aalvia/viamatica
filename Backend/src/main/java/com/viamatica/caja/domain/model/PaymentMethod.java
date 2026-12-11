@@ -30,11 +30,23 @@ public final class PaymentMethod {
 		return id;
 	}
 
+	public Long getId() {
+		return id;
+	}
+
 	public String description() {
 		return description;
 	}
 
+	public String getDescription() {
+		return description;
+	}
+
 	public boolean active() {
+		return active;
+	}
+
+	public boolean isActive() {
 		return active;
 	}
 }

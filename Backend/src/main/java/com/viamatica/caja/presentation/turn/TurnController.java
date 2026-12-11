@@ -65,6 +65,12 @@ public class TurnController {
 		return ApiResponse.of(ResponseCode.SUC_002, turns.assign(id, request));
 	}
 
+	@PostMapping("/{id}/take")
+	@PreAuthorize("hasRole('CAJERO')")
+	ApiResponse<TurnResponse> take(@PathVariable long id) {
+		return ApiResponse.of(ResponseCode.SUC_002, turns.take(id));
+	}
+
 	@PostMapping("/{id}/attention")
 	@ResponseStatus(HttpStatus.CREATED)
 	@PreAuthorize("hasRole('CAJERO')")

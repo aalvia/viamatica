@@ -5,17 +5,24 @@
   </header>
   <article class="card">
     <h2>Sesión</h2>
+    <p class="muted">Primero abre la caja. Sin sesión no puedes atender turnos ni contratar.</p>
     <form class="grid" [formGroup]="sessionForm">
       <div class="field span-2">
         <label>Caja
           <select formControlName="cashId">
             <option [ngValue]="null">Selecciona</option>
-            @for (cash of cashes; track cash.id) {
+            @for (cash of myCashes; track cash.id) {
               <option [ngValue]="cash.id">{{ cash.description }}</option>
             }
           </select>
         </label>
       </div>
+      @if (myCashes.length === 0) {
+        <p class="muted span-2">Ninguna caja asignada. El gestor debe asignarte a una caja (máximo 2 cajeros por caja).</p>
+      }
+      @if (operating) {
+        <p class="muted span-2">Sesión abierta en {{ cashName(operating.cashId) }}.</p>
+      }
       <div class="span-2 actions">
         <button type="button" (click)="open()">Abrir sesión</button>
         <button class="secondary" type="button" (click)="close()">Cerrar sesión</button>
@@ -25,6 +32,7 @@
 
   <article class="card">
     <h2>Buscar cliente</h2>
+    <p class="muted">Escribe la cédula para cargar sus datos, turnos y contratos. Aquí es donde atiendes el turno pendiente.</p>
     <form class="search" [formGroup]="searchForm" (ngSubmit)="search()">
       <div class="field">
         <label>Identificación <input formControlName="identification" /></label>
@@ -33,11 +41,35 @@
       <button type="submit">Buscar</button>
     </form>
     @if (client) {
-      <div class="summary">
-        <div>
-          <strong>{{ client.name }} {{ client.lastName }}</strong>
-          <p>{{ client.identification }}</p>
-        </div>
+      <div class="facts">
+        <div><span>Nombres</span><strong>{{ client.name }}</strong></div>
+        <div><span>Apellidos</span><strong>{{ client.lastName }}</strong></div>
+        <div><span>Identificación</span><strong>{{ client.identification }}</strong></div>
+        <div><span>Correo</span><strong>{{ client.email }}</strong></div>
+        <div><span>Teléfono</span><strong>{{ client.phoneNumber }}</strong></div>
+        <div><span>Estado</span><strong>{{ client.status }}</strong></div>
+        <div class="span-2"><span>Dirección</span><strong>{{ client.address }}</strong></div>
+        <div class="span-2"><span>Referencia</span><strong>{{ client.referenceAddress }}</strong></div>
+      </div>
+      <h2>Turnos de este cliente</h2>
+      <div class="turn-list">
+        @for (turn of pendingClientTurns; track turn.id) {
+          <div class="turn-row">
+            <div>
+              <strong>{{ turn.description }}</strong>
+              <p class="muted">{{ typeLabel(turn.attentionTypeId) }} · {{ statusLabel(turn.status) }}</p>
+            </div>
+            @if (canStart(turn)) {
+              <button type="button" (click)="take(turn)">Atender</button>
+            } @else if (turn.status === 'CUR' && operating) {
+              <button type="button" (click)="finish(turn)">Finalizar</button>
+            } @else if (!operating) {
+              <p class="muted">Abre la sesión de caja para atenderlo</p>
+            }
+          </div>
+        } @empty {
+          <p class="muted">Este cliente no tiene turnos pendientes.</p>
+        }
       </div>
     }
   </article>
@@ -64,6 +96,9 @@
             }
           </select>
         </label>
+        @if (methods.length === 0) {
+          <p class="field-error">No hay formas de pago. Recarga la página o revisa el catálogo.</p>
+        }
       </div>
       <div class="span-2">
         <button type="submit">Contratar</button>
@@ -96,7 +131,14 @@
       <h2>Pago</h2>
       <form class="stack" [formGroup]="paymentForm" (ngSubmit)="pay()">
         <div class="field">
-          <label>Contrato <input type="number" formControlName="contractId" /></label>
+          <label>Contrato
+            <select formControlName="contractId">
+              <option [ngValue]="null">Selecciona</option>
+              @for (contract of currentContracts; track contract.id) {
+                <option [ngValue]="contract.id">{{ contractLabel(contract) }}</option>
+              }
+            </select>
+          </label>
         </div>
         <div class="field">
           <label>Monto <input type="number" formControlName="amount" /></label>
@@ -108,10 +150,24 @@
       <h2>Cambio de servicio</h2>
       <form class="stack" [formGroup]="changeServiceForm" (ngSubmit)="changeService()">
         <div class="field">
-          <label>Contrato vigente <input type="number" formControlName="contractId" /></label>
+          <label>Contrato vigente
+            <select formControlName="contractId">
+              <option [ngValue]="null">Selecciona</option>
+              @for (contract of currentContracts; track contract.id) {
+                <option [ngValue]="contract.id">{{ contractLabel(contract) }}</option>
+              }
+            </select>
+          </label>
         </div>
         <div class="field">
-          <label>Nuevo servicio <input type="number" formControlName="newServiceId" /></label>
+          <label>Nuevo servicio
+            <select formControlName="newServiceId">
+              <option [ngValue]="null">Selecciona</option>
+              @for (service of services; track service.id) {
+                <option [ngValue]="service.id">{{ service.name }} · {{ service.speedMbps }} Mbps</option>
+              }
+            </select>
+          </label>
         </div>
         <button class="secondary" type="submit">Sustituir servicio</button>
       </form>
@@ -120,10 +176,24 @@
       <h2>Cambio de forma de pago</h2>
       <form class="stack" [formGroup]="changePaymentForm" (ngSubmit)="changePayment()">
         <div class="field">
-          <label>Contrato <input type="number" formControlName="contractId" /></label>
+          <label>Contrato
+            <select formControlName="contractId">
+              <option [ngValue]="null">Selecciona</option>
+              @for (contract of currentContracts; track contract.id) {
+                <option [ngValue]="contract.id">{{ contractLabel(contract) }}</option>
+              }
+            </select>
+          </label>
         </div>
         <div class="field">
-          <label>Nueva forma de pago <input type="number" formControlName="paymentMethodId" /></label>
+          <label>Nueva forma de pago
+            <select formControlName="paymentMethodId">
+              <option [ngValue]="null">Selecciona</option>
+              @for (method of methods; track method.id) {
+                <option [ngValue]="method.id">{{ method.description }}</option>
+              }
+            </select>
+          </label>
         </div>
         <button class="secondary" type="submit">Cambiar pago</button>
       </form>
@@ -132,20 +202,26 @@
 
   <article class="card">
     <h2>Turnos</h2>
+    <p class="muted">El gestor asigna el turno a una caja. Luego abres sesión en esa caja y lo pasas a En curso.</p>
     <div class="turn-list">
-      @for (turn of turns; track turn.id) {
+      @for (turn of visibleTurns; track turn.id) {
         <div class="turn-row">
           <div>
             <strong>{{ turn.description }}</strong>
-            <p class="muted">{{ turn.status || 'sin atención' }}</p>
+            <p class="muted">{{ typeLabel(turn.attentionTypeId) }} · {{ turnHint(turn) }}</p>
           </div>
-          @if (turn.attentionId) {
+          @if (canStart(turn)) {
             <div class="actions">
               <button class="secondary" type="button" (click)="start(turn)">En curso</button>
+            </div>
+          } @else if (turn.status === 'CUR' && operating && turn.cashId === operating.cashId) {
+            <div class="actions">
               <button type="button" (click)="finish(turn)">Finalizar</button>
             </div>
           }
         </div>
+      } @empty {
+        <p class="muted">No hay turnos pendientes. Si un cliente acaba de solicitar uno, el gestor debe asignarlo a tu caja.</p>
       }
     </div>
   </article>

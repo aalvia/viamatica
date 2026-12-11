@@ -158,6 +158,14 @@ export class CajaApiService {
     return this.api.get<TurnItem[]>('/turns').pipe(map((response) => response.data));
   }
 
+  clientTurns(clientId: number): Observable<TurnItem[]> {
+    return this.api.get<TurnItem[]>(`/turns/client/${clientId}`).pipe(map((response) => response.data));
+  }
+
+  takeTurn(turnId: number): Observable<TurnItem> {
+    return this.api.post<TurnItem>(`/turns/${turnId}/take`, {}).pipe(map((response) => response.data));
+  }
+
   generateTurn(attentionTypeId: number): Observable<TurnItem> {
     return this.api.post<TurnItem>('/turns', { attentionTypeId }).pipe(map((response) => response.data));
   }

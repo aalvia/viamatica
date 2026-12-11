@@ -98,8 +98,35 @@ public class TurnService {
 	}
 
 	@Transactional
+	public TurnResponse take(long turnId) {
+		long cashId = guard.requireOpenCashId();
+		Turn current = requireTurn(turnId);
+		if (current.cashId() != null && current.cashId() != cashId) {
+			throw new DomainException(ResponseCode.NEG_017, "El turno está asignado a otra caja");
+		}
+		UserAccount cashier = currentUser.require();
+		if (current.cashId() == null) {
+			current = turns.save(current.assign(cashId, cashier.id()));
+		}
+		guard.requireCashierSessionOn(current.cashId());
+		Attention attention = turns.findAttentionByTurn(turnId)
+				.orElseThrow(() -> new DomainException(ResponseCode.NEG_018,
+						"El turno no tiene cliente. Búscalo por identificación y asígnalo a la atención"));
+		if (attention.status() == AttentionStatusEnum.SOL) {
+			attention = turns.saveAttention(attention.advance(AttentionStatusEnum.CUR));
+		} else if (attention.status() != AttentionStatusEnum.CUR) {
+			throw new DomainException(ResponseCode.NEG_019);
+		}
+		return view(current, attention);
+	}
+
+	@Transactional
 	public TurnResponse attend(long turnId, AttendTurnRequest request) {
 		Turn turn = requireTurn(turnId);
+		if (turn.cashId() == null) {
+			long cashId = guard.requireOpenCashId();
+			turn = turns.save(turn.assign(cashId, currentUser.require().id()));
+		}
 		guard.requireCashierSessionOn(turn.cashId());
 		if (turns.findAttentionByTurn(turnId).isPresent()) {
 			throw new DomainException(ResponseCode.NEG_018);

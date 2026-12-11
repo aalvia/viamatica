@@ -16,10 +16,10 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.viamatica.caja.application.dto.DeviceRequest;
 import com.viamatica.caja.application.dto.DeviceResponse;
+import com.viamatica.caja.application.dto.PaymentMethodResponse;
 import com.viamatica.caja.application.dto.ServiceRequest;
 import com.viamatica.caja.application.dto.ServiceResponse;
 import com.viamatica.caja.application.service.CatalogService;
-import com.viamatica.caja.domain.model.PaymentMethod;
 import com.viamatica.caja.domain.model.enums.ResponseCode;
 import com.viamatica.caja.presentation.response.ApiResponse;
 
@@ -82,7 +82,7 @@ public class CatalogController {
 
 	@GetMapping("/payment-methods")
 	@PreAuthorize("isAuthenticated()")
-	ApiResponse<List<PaymentMethod>> paymentMethods() {
+	ApiResponse<List<PaymentMethodResponse>> paymentMethods() {
 		return ApiResponse.of(ResponseCode.SUC_000, catalog.findPaymentMethods());
 	}
 }

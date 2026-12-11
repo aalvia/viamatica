@@ -22,14 +22,19 @@ import com.viamatica.caja.domain.exception.DomainException;
 import com.viamatica.caja.domain.model.Attention;
 import com.viamatica.caja.domain.model.Client;
 import com.viamatica.caja.domain.model.Turn;
+import com.viamatica.caja.domain.model.UserAccount;
 import com.viamatica.caja.domain.model.enums.AttentionStatusEnum;
 import com.viamatica.caja.domain.model.enums.ClientStatusEnum;
 import com.viamatica.caja.domain.model.enums.ResponseCode;
+import com.viamatica.caja.domain.model.enums.RoleEnum;
+import com.viamatica.caja.domain.model.enums.UserStatusEnum;
 import com.viamatica.caja.domain.model.vo.AddressLine;
 import com.viamatica.caja.domain.model.vo.EmailAddress;
+import com.viamatica.caja.domain.model.vo.HashedPassword;
 import com.viamatica.caja.domain.model.vo.Identification;
 import com.viamatica.caja.domain.model.vo.PhoneNumber;
 import com.viamatica.caja.domain.model.vo.TurnCode;
+import com.viamatica.caja.domain.model.vo.Username;
 import com.viamatica.caja.domain.repository.CashRepository;
 import com.viamatica.caja.domain.repository.ClientRepository;
 import com.viamatica.caja.domain.repository.TurnRepository;
@@ -90,8 +95,33 @@ class TurnServiceTest {
 		verify(turns, never()).saveAttention(any());
 	}
 
+	@Test
+	void aCashierCanTakeAnUnassignedRequestedTurn() {
+		Turn requested = Turn.restore(21L, new TurnCode("AC0002"), Instant.parse("2026-12-11T16:00:00Z"), null, null, 1L);
+		when(guard.requireOpenCashId()).thenReturn(1L);
+		when(turns.findById(21L)).thenReturn(Optional.of(requested));
+		when(currentUser.require()).thenReturn(cashier());
+		when(turns.save(any())).thenAnswer(invocation -> invocation.getArgument(0));
+		when(turns.findAttentionByTurn(21L))
+				.thenReturn(Optional.of(Attention.restore(9L, 21L, 8L, 1L, AttentionStatusEnum.SOL)));
+		when(turns.saveAttention(any())).thenAnswer(invocation -> invocation.getArgument(0));
+
+		var response = service.take(21L);
+
+		assertEquals("CUR", response.status());
+		assertEquals(1L, response.cashId());
+		assertEquals(8L, response.clientId());
+	}
+
 	private static Turn paymentTurn() {
 		return Turn.restore(20L, new TurnCode("PS0007"), Instant.parse("2026-12-11T15:00:00Z"), 1L, 2L, 2L);
+	}
+
+	private static UserAccount cashier() {
+		return UserAccount.restore(3L, new Username("cajero123"), new EmailAddress("cajero123@viamatica.test"),
+				new HashedPassword("$2b$10$5Ze8J3m5MGs1qwLfjP5PW.PFsPxNpyFzUdFn8TgedpMcjy0KLdeaq"), RoleEnum.CAJERO,
+				UserStatusEnum.ACT, Instant.parse("2026-11-02T14:00:00Z"), 1L, 1L,
+				Instant.parse("2026-11-02T14:05:00Z"));
 	}
 
 	private static Client client() {

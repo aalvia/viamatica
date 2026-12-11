@@ -7,6 +7,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import com.viamatica.caja.application.dto.DeviceRequest;
 import com.viamatica.caja.application.dto.DeviceResponse;
+import com.viamatica.caja.application.dto.PaymentMethodResponse;
 import com.viamatica.caja.application.dto.ServiceRequest;
 import com.viamatica.caja.application.dto.ServiceResponse;
 import com.viamatica.caja.domain.exception.EntityNotFoundException;
@@ -69,8 +70,8 @@ public class CatalogService {
 	}
 
 	@Transactional(readOnly = true)
-	public List<PaymentMethod> findPaymentMethods() {
-		return paymentMethods.findAll();
+	public List<PaymentMethodResponse> findPaymentMethods() {
+		return paymentMethods.findAll().stream().map(this::toResponse).toList();
 	}
 
 	private ServiceResponse toResponse(InternetService service) {
@@ -80,5 +81,9 @@ public class CatalogService {
 
 	private DeviceResponse toResponse(ServiceDevice device) {
 		return new DeviceResponse(device.id(), device.name(), device.serviceId(), device.active());
+	}
+
+	private PaymentMethodResponse toResponse(PaymentMethod method) {
+		return new PaymentMethodResponse(method.id(), method.description(), method.active());
 	}
 }

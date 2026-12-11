@@ -36,6 +36,10 @@ public class OperationGuard {
 	}
 
 	public void requireCashierSession() {
+		requireOpenCashId();
+	}
+
+	public long requireOpenCashId() {
 		UserAccount cashier = currentUser.require();
 		if (cashier.role() != RoleEnum.CAJERO) {
 			throw new DomainException(ResponseCode.AUT_004);
@@ -43,7 +47,7 @@ public class OperationGuard {
 		for (CashRegister cash : cashes.findAll()) {
 			for (CashAssignment assignment : cashes.findActiveAssignments(cash.id())) {
 				if (assignment.userId() == cashier.id() && assignment.sessionActive()) {
-					return;
+					return cash.id();
 				}
 			}
 		}

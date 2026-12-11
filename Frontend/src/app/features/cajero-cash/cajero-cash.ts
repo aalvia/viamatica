@@ -25,6 +25,7 @@ export class CajeroCash implements OnInit {
   services: ServiceItem[] = [];
   methods: PaymentMethodItem[] = [];
   turns: TurnItem[] = [];
+  clientTurns: TurnItem[] = [];
   contracts: ContractItem[] = [];
   client?: ClientItem;
   readonly typeLabel = attentionTypeLabel;
@@ -66,7 +67,10 @@ export class CajeroCash implements OnInit {
   ngOnInit(): void {
     this.api.cashes().subscribe({ next: (cashes) => this.assign(() => (this.cashes = cashes)) });
     this.api.services().subscribe({ next: (services) => this.assign(() => (this.services = services)) });
-    this.api.paymentMethods().subscribe({ next: (methods) => this.assign(() => (this.methods = methods)) });
+    this.api.paymentMethods().subscribe({
+      next: (methods) => this.assign(() => (this.methods = methods ?? [])),
+      error: () => this.notices.error('No se pudieron cargar las formas de pago'),
+    });
     this.loadAssignments();
     this.loadTurns();
   }
@@ -75,9 +79,46 @@ export class CajeroCash implements OnInit {
     return this.assignments.find((assignment) => assignment.sessionActive);
   }
 
-  get myTurns(): TurnItem[] {
+  get myCashes(): CashItem[] {
+    return this.assignments.map((assignment) => {
+      const cash = this.cashes.find((item) => item.id === assignment.cashId);
+      return cash ?? { id: assignment.cashId, description: `Caja ${assignment.cashId}`, active: true };
+    });
+  }
+
+  get pendingClientTurns(): TurnItem[] {
+    return this.clientTurns.filter((turn) => turn.status === 'SOL' || turn.status === 'CUR');
+  }
+
+  get visibleTurns(): TurnItem[] {
+    const operating = this.operating;
     const mine = new Set(this.assignments.map((assignment) => assignment.cashId));
-    return this.turns.filter((turn) => turn.cashId !== null && mine.has(turn.cashId));
+    return this.turns.filter((turn) => {
+      if (this.client && turn.clientId === this.client.id) {
+        return true;
+      }
+      if (turn.cashId == null) {
+        return true;
+      }
+      return mine.has(turn.cashId) || (operating != null && turn.cashId === operating.cashId);
+    });
+  }
+
+  canStart(turn: TurnItem): boolean {
+    return this.operating != null && turn.status === 'SOL' && (turn.cashId == null || turn.cashId === this.operating.cashId);
+  }
+
+  turnHint(turn: TurnItem): string {
+    if (turn.cashId == null) {
+      return 'El gestor debe asignar este turno a una caja';
+    }
+    if (this.operating == null) {
+      return `${this.cashName(turn.cashId)} · abre sesión en esa caja para atenderlo`;
+    }
+    if (turn.cashId !== this.operating.cashId) {
+      return `Asignado a ${this.cashName(turn.cashId)}`;
+    }
+    return this.statusLabel(turn.status);
   }
 
   get currentContracts(): ContractItem[] {
@@ -111,7 +152,12 @@ export class CajeroCash implements OnInit {
       this.notices.error('Elige la caja antes de abrir la sesión');
       return;
     }
-    this.api.openSession(Number(this.sessionForm.getRawValue().cashId)).subscribe({
+    const cashId = Number(this.sessionForm.getRawValue().cashId);
+    if (!this.assignments.some((assignment) => assignment.cashId === cashId)) {
+      this.notices.error('El gestor debe asignarte a esa caja antes de abrir sesión');
+      return;
+    }
+    this.api.openSession(cashId).subscribe({
       next: () => {
         this.notices.success('Sesión de caja abierta');
         this.loadAssignments();
@@ -169,11 +215,29 @@ export class CajeroCash implements OnInit {
     });
   }
 
-  start(turn: TurnItem): void {
-    this.advance(turn, 'CUR', () => {
-      this.notices.success(`Atendiendo el turno ${turn.description}`);
-      this.showClient(turn);
+  take(turn: TurnItem): void {
+    if (!this.operating) {
+      this.notices.error('Abre la sesión de tu caja antes de atender el turno');
+      return;
+    }
+    this.api.takeTurn(turn.id).subscribe({
+      next: () => {
+        this.notices.success(`Atendiendo el turno ${turn.description}`);
+        this.loadTurns();
+        this.loadClientTurns();
+      },
+      error: (error) => {
+        if (this.client && !turn.attentionId) {
+          this.attend(turn);
+          return;
+        }
+        this.notices.error(error?.error?.message ?? 'No se pudo atender el turno');
+      },
     });
+  }
+
+  start(turn: TurnItem): void {
+    this.take(turn);
   }
 
   finish(turn: TurnItem): void {
@@ -289,6 +353,7 @@ export class CajeroCash implements OnInit {
       next: () => {
         done();
         this.loadTurns();
+        this.loadClientTurns();
       },
       error: (error) => this.notices.error(error?.error?.message ?? 'No se pudo actualizar el turno'),
     });
@@ -299,6 +364,18 @@ export class CajeroCash implements OnInit {
     this.searchForm.patchValue({ identification: client.identification });
     this.view.markForCheck();
     this.loadContracts();
+    this.loadClientTurns();
+  }
+
+  private loadClientTurns(): void {
+    if (!this.client) {
+      this.clientTurns = [];
+      return;
+    }
+    this.api.clientTurns(this.client.id).subscribe({
+      next: (turns) => this.assign(() => (this.clientTurns = turns)),
+      error: () => this.assign(() => (this.clientTurns = this.turns.filter((turn) => turn.clientId === this.client?.id))),
+    });
   }
 
   private suggestAmount(contractId: number | null): void {
