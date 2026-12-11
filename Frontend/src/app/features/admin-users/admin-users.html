@@ -1,0 +1,25 @@
+<section>
+  <h1>Usuarios</h1>
+  <form [formGroup]="form" (ngSubmit)="create()">
+    <label>Usuario <input formControlName="username" /></label>
+    <label>Contraseña <input type="password" formControlName="password" /></label>
+    <label>Correo <input formControlName="email" /></label>
+    <label>Rol
+      <select formControlName="role">
+        <option value="GESTOR">Gestor</option>
+        <option value="CAJERO">Cajero</option>
+      </select>
+    </label>
+    <button type="submit">Crear</button>
+  </form>
+  <ul>
+    @for (user of users; track user.id) {
+      <li>
+        {{ user.username }} · {{ user.role }} · {{ user.status }}
+        @if (user.status === 'PEN') {
+          <button type="button" (click)="approve(user.id)">Aprobar</button>
+        }
+      </li>
+    }
+  </ul>
+</section>
