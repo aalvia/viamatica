@@ -1,0 +1,27 @@
+<section>
+  <h1>Procesos de caja</h1>
+  <form [formGroup]="sessionForm">
+    <label>Id de la caja <input type="number" formControlName="cashId" /></label>
+    <button type="button" (click)="open()">Abrir sesión</button>
+    <button type="button" (click)="close()">Cerrar sesión</button>
+  </form>
+  <h2>Contratar servicio</h2>
+  <form [formGroup]="contractForm" (ngSubmit)="contract()">
+    <label>Cliente <input type="number" formControlName="clientId" /></label>
+    <label>Servicio <input type="number" formControlName="serviceId" /></label>
+    <label>Forma de pago <input type="number" formControlName="paymentMethodId" /></label>
+    <button type="submit">Contratar</button>
+  </form>
+  <h2>Registrar pago</h2>
+  <form [formGroup]="paymentForm" (ngSubmit)="pay()">
+    <label>Cliente <input type="number" formControlName="clientId" /></label>
+    <label>Contrato <input type="number" formControlName="contractId" /></label>
+    <label>Monto <input type="number" formControlName="amount" /></label>
+    <button type="submit">Pagar</button>
+  </form>
+  <ul>
+    @for (turn of turns; track turn.id) {
+      <li>{{ turn.description }}</li>
+    }
+  </ul>
+</section>
